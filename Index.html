@@ -1,0 +1,2328 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>公務員試験 学習＆日程ナビ 2027</title>
+
+  <!-- PWA / スマホ「ホーム画面に追加」アプリ風起動設定 -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="公務員ナビ2027">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="description" content="2027年度（令和9年度）大卒程度 公務員試験全21区分対応の学習進捗・勉強時間タイマー・日程重複チェック＆科目比較Webアプリ">
+
+  <link id="appleTouchIcon" rel="apple-touch-icon" href="">
+  <link id="dynamicManifest" rel="manifest" href="">
+
+  <style>
+    /* =====================================================================
+       デザイントークン & リセット（外部ライブラリ不要・モバイルファースト）
+       ===================================================================== */
+    :root {
+      --navy-950: #0f172a;
+      --navy-900: #1e3a8a;
+      --navy-800: #1e40af;
+      --blue-600: #2563eb;
+      --blue-500: #3b82f6;
+      --blue-100: #dbeafe;
+      --blue-50: #eff6ff;
+      --amber-500: #f59e0b;
+      --amber-100: #fef3c7;
+      --amber-50: #fffbeb;
+      --emerald-600: #059669;
+      --emerald-500: #10b981;
+      --emerald-100: #d1fae5;
+      --emerald-50: #ecfdf5;
+      --rose-600: #e11d48;
+      --rose-100: #ffe4e6;
+      --rose-50: #fff1f2;
+      --slate-900: #0f172a;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748b;
+      --slate-400: #94a3b8;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --slate-50: #f8fafc;
+      --white: #ffffff;
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.12);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background-color: var(--slate-100);
+      color: var(--slate-900);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", Meiryo, sans-serif;
+      line-height: 1.5;
+      overscroll-behavior-y: none;
+      overflow-x: hidden;
+    }
+
+    /* iOS Safari 入力ズーム防止 */
+    input, select, textarea { font-size: 16px; font-family: inherit; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; padding: 0; color: inherit; }
+    a { color: inherit; text-decoration: none; }
+
+    /* ヘッダー */
+    .app-header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 30;
+      background: linear-gradient(135deg, var(--navy-950), var(--navy-900));
+      color: var(--white);
+      padding: calc(var(--sat) + 10px) 16px 12px;
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.22);
+    }
+    .header-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .header-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .header-logo {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.22);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; font-size: 18px;
+    }
+    .header-title { font-size: 15px; font-weight: 800; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-sub { font-size: 11px; color: #bfdbfe; margin: 1px 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-badge {
+      font-size: 10px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+      background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.18);
+      color: #e0f2fe; flex-shrink: 0;
+    }
+    .header-btn {
+      font-size: 12px; font-weight: 700; padding: 7px 12px; border-radius: 10px;
+      background: var(--blue-600); color: var(--white); flex-shrink: 0;
+    }
+
+    /* メインコンテナ */
+    .app-main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: calc(var(--sat) + 74px) 14px calc(var(--sab) + 86px);
+      min-height: 100dvh;
+    }
+
+    /* 下部固定5タブナビ */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      z-index: 30;
+      background: rgba(255,255,255,0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid var(--slate-200);
+      padding: 6px 6px calc(var(--sab) + 6px);
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
+    }
+    .nav-grid {
+      max-width: 720px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 2px;
+    }
+    .nav-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 6px 2px; border-radius: 12px; color: var(--slate-500);
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-btn.active { background: var(--blue-50); color: var(--navy-900); }
+    .nav-btn svg { width: 21px; height: 21px; margin-bottom: 2px; }
+    .nav-btn span { font-size: 10px; font-weight: 700; line-height: 1.2; }
+
+    /* 共通カード & タイポグラフィ */
+    .stack { display: flex; flex-direction: column; gap: 14px; }
+    .stack-sm { display: flex; flex-direction: column; gap: 8px; }
+    .card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      border: 1px solid var(--slate-200);
+      box-shadow: var(--shadow-sm);
+    }
+    .card-hero {
+      background: linear-gradient(135deg, var(--navy-950) 0%, var(--navy-900) 60%, var(--blue-600) 100%);
+      color: var(--white);
+      border: none;
+      position: relative;
+      overflow: hidden;
+    }
+    .card-title-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px;
+    }
+    .card-title { font-size: 14px; font-weight: 800; color: var(--navy-900); margin: 0; }
+    .card-sub { font-size: 11px; color: var(--slate-500); margin: 2px 0 0; }
+
+    /* バッジ・ピル・ボタン */
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 999px;
+    }
+    .badge-navy { background: var(--blue-100); color: var(--navy-900); }
+    .badge-amber { background: var(--amber-100); color: #92400e; }
+    .badge-emerald { background: var(--emerald-100); color: #065f46; }
+    .badge-rose { background: var(--rose-100); color: #9f1239; }
+    .badge-slate { background: var(--slate-100); color: var(--slate-600); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 11px 16px; border-radius: var(--radius-md);
+      font-size: 13px; font-weight: 700; transition: transform 0.1s, opacity 0.15s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--blue-600); color: var(--white); }
+    .btn-navy { background: var(--navy-900); color: var(--white); }
+    .btn-emerald { background: var(--emerald-600); color: var(--white); }
+    .btn-amber { background: var(--amber-500); color: var(--white); }
+    .btn-rose { background: var(--rose-600); color: var(--white); }
+    .btn-x { background: #0f172a; color: var(--white); }
+    .btn-ghost { background: var(--slate-100); color: var(--slate-700); }
+    .btn-outline { background: var(--white); color: var(--navy-900); border: 1px solid var(--slate-200); }
+    .btn-sm { padding: 7px 11px; font-size: 11px; border-radius: 10px; }
+    .btn-block { width: 100%; }
+
+    /* フォーム要素 */
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 12px; font-weight: 700; color: var(--slate-700); }
+    .input, .select, .textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--slate-200); background: var(--white);
+      color: var(--slate-900); outline: none;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--blue-600); box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+
+    /* グリッド */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .flex-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    /* プログレスバー */
+    .progress-track { width: 100%; height: 8px; background: var(--slate-100); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--blue-600); border-radius: 999px; transition: width 0.25s ease; }
+    .progress-fill.emerald { background: var(--emerald-500); }
+    .progress-fill.amber { background: var(--amber-500); }
+
+    /* アラートボックス */
+    .alert-box {
+      border-radius: 14px; padding: 12px 14px; font-size: 12px;
+      display: flex; align-items: flex-start; gap: 10px;
+    }
+    .alert-rose { background: var(--rose-50); border: 1.5px solid #fda4af; color: #881337; }
+    .alert-amber { background: var(--amber-50); border: 1.5px solid #fcd34d; color: #78350f; }
+    .alert-emerald { background: var(--emerald-50); border: 1px solid #a7f3d0; color: #065f46; }
+
+    /* セグメント切替 & 横スクロールピル */
+    .segmented {
+      display: grid; background: var(--slate-200); padding: 4px; border-radius: 14px; gap: 4px;
+    }
+    .segmented-3 { grid-template-columns: repeat(3, 1fr); }
+    .segmented-2 { grid-template-columns: repeat(2, 1fr); }
+    .seg-btn {
+      padding: 8px 6px; border-radius: 10px; font-size: 12px; font-weight: 700;
+      color: var(--slate-600); text-align: center;
+    }
+    .seg-btn.active { background: var(--white); color: var(--navy-900); box-shadow: 0 1px 4px rgba(15,23,42,0.1); }
+
+    .pill-scroll {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px;
+      scrollbar-width: none; -ms-overflow-style: none;
+    }
+    .pill-scroll::-webkit-scrollbar { display: none; }
+    .pill-btn {
+      flex-shrink: 0; padding: 7px 12px; border-radius: 999px;
+      font-size: 11px; font-weight: 700;
+      background: var(--white); color: var(--slate-600); border: 1px solid var(--slate-200);
+    }
+    .pill-btn.active { background: var(--navy-900); color: var(--white); border-color: var(--navy-900); }
+
+    /* タイマー専用デザイン */
+    .timer-display {
+      font-variant-numeric: tabular-nums;
+      font-size: 46px; font-weight: 900; letter-spacing: 0.04em;
+      text-align: center; color: var(--navy-950);
+      padding: 18px 10px; border-radius: 16px;
+      background: linear-gradient(180deg, var(--slate-50), var(--blue-50));
+      border: 1.5px solid var(--blue-100);
+    }
+    .timer-display.running {
+      border-color: var(--emerald-500);
+      background: linear-gradient(180deg, var(--emerald-50), #ffffff);
+      color: var(--emerald-600);
+    }
+
+    /* 週間棒グラフ */
+    .chart-wrap {
+      position: relative;
+      height: 155px;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      align-items: end;
+      padding-top: 24px;
+      padding-bottom: 2px;
+    }
+    .chart-goal-line {
+      position: absolute; left: 0; right: 0;
+      border-top: 1.5px dashed var(--amber-500);
+      pointer-events: none; z-index: 1;
+    }
+    .chart-goal-tag {
+      position: absolute; right: 0; top: -16px;
+      font-size: 9px; font-weight: 800; color: #b45309;
+      background: var(--amber-50); padding: 1px 5px; border-radius: 4px;
+    }
+    .chart-col {
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+      height: 100%; gap: 4px; position: relative; z-index: 2;
+    }
+    .chart-val { font-size: 9px; font-weight: 800; color: var(--slate-600); white-space: nowrap; }
+    .chart-bar-bg {
+      width: 100%; max-width: 30px; flex: 1; display: flex; align-items: flex-end;
+      background: var(--slate-100); border-radius: 8px; overflow: hidden;
+    }
+    .chart-bar {
+      width: 100%; border-radius: 8px 8px 0 0;
+      background: linear-gradient(180deg, var(--blue-500), var(--navy-900));
+      transition: height 0.3s ease;
+    }
+    .chart-bar.today { background: linear-gradient(180deg, var(--emerald-500), var(--emerald-600)); }
+    .chart-day { font-size: 10px; font-weight: 700; color: var(--slate-500); }
+    .chart-day.today { color: var(--navy-900); font-weight: 900; }
+
+    /* 比較マトリクステーブル（横スクロール＋左列固定） */
+    .matrix-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 12px; border: 1px solid var(--slate-200); }
+    .matrix-table { width: 100%; border-collapse: collapse; font-size: 11px; text-align: center; }
+    .matrix-table th, .matrix-table td { padding: 8px 6px; border-bottom: 1px solid var(--slate-100); border-right: 1px solid var(--slate-100); }
+    .matrix-table thead th { background: var(--navy-900); color: var(--white); font-weight: 800; vertical-align: top; min-width: 96px; }
+    .matrix-table .sticky-col {
+      position: sticky; left: 0; z-index: 5; text-align: left; min-width: 108px;
+      box-shadow: 3px 0 8px rgba(15,23,42,0.08);
+    }
+    .matrix-table thead .sticky-col { background: var(--navy-950); z-index: 6; }
+    .matrix-table tbody .sticky-col { background: var(--white); font-weight: 700; }
+    .m-req { background: var(--rose-100); color: #9f1239; font-weight: 800; padding: 2px 6px; border-radius: 6px; display: inline-block; }
+    .m-opt { background: var(--blue-100); color: var(--navy-900); font-weight: 700; padding: 2px 6px; border-radius: 6px; display: inline-block; }
+    .m-desc { background: var(--amber-100); color: #92400e; font-weight: 700; padding: 2px 6px; border-radius: 6px; display: inline-block; }
+    .m-none { color: #cbd5e1; font-weight: 700; }
+
+    /* アコーディオン */
+    .acc-body { border-top: 1px solid var(--slate-100); margin-top: 12px; padding-top: 12px; }
+
+    /* モーダル & トースト */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(2px);
+      display: none; align-items: flex-end; justify-content: center;
+      padding: 0;
+    }
+    .modal-backdrop.open { display: flex; }
+    @media (min-width: 640px) {
+      .modal-backdrop { align-items: center; padding: 16px; }
+    }
+    .modal-panel {
+      width: 100%; max-width: 540px; max-height: 88dvh;
+      background: var(--white);
+      border-radius: 22px 22px 0 0;
+      display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+    @media (min-width: 640px) { .modal-panel { border-radius: 22px; } }
+    .modal-head {
+      padding: 15px 18px; border-bottom: 1px solid var(--slate-100);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .modal-head h2 { margin: 0; font-size: 15px; font-weight: 800; color: var(--navy-900); }
+    .modal-close {
+      width: 34px; height: 34px; border-radius: 50%; background: var(--slate-100);
+      display: flex; align-items: center; justify-content: center; font-size: 18px; color: var(--slate-600);
+    }
+    .modal-body { padding: 16px 18px; overflow-y: auto; flex: 1; }
+    .modal-foot {
+      padding: 12px 18px calc(var(--sab) + 12px);
+      background: var(--slate-50); border-top: 1px solid var(--slate-100);
+      display: flex; justify-content: flex-end; gap: 8px;
+    }
+
+    .toast-wrap {
+      position: fixed; top: calc(var(--sat) + 72px); left: 16px; right: 16px;
+      z-index: 70; pointer-events: none; display: flex; justify-content: center;
+    }
+    .toast {
+      display: none; pointer-events: auto;
+      background: var(--navy-950); color: var(--white);
+      padding: 10px 16px; border-radius: 14px; font-size: 12px; font-weight: 700;
+      box-shadow: var(--shadow-md); max-width: 420px; width: fit-content;
+    }
+    .toast.show { display: block; }
+    .toast.error { background: var(--rose-600); }
+
+    .footer-links {
+      text-align: center; font-size: 11px; color: var(--slate-400); padding: 8px 0 4px;
+    }
+    .footer-links button { color: var(--slate-500); text-decoration: underline; font-size: 11px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- トップヘッダー -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-brand">
+        <div class="header-logo" aria-hidden="true">📘</div>
+        <div style="min-width:0;">
+          <h1 id="headerTitle" class="header-title">公務員試験 学習＆日程ナビ 2027</h1>
+          <p id="headerSub" class="header-sub">全21区分・タイマー＆進捗管理</p>
+        </div>
+      </div>
+      <div id="headerRight"></div>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main id="appMain" class="app-main"></main>
+
+  <!-- 下部固定5タブナビ -->
+  <nav class="bottom-nav" aria-label="メインナビゲーション">
+    <div class="nav-grid" id="bottomNav">
+      <button type="button" class="nav-btn active" data-tab="home">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        <span>ホーム</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="timer">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span>タイマー</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="study">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        <span>学習・章別</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="schedule">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        <span>日程・比較</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="settings">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span>設定</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- 汎用モーダル -->
+  <div id="modalBackdrop" class="modal-backdrop">
+    <div class="modal-panel" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h2 id="modalTitle">詳細</h2>
+        <button type="button" id="modalCloseBtn" class="modal-close" aria-label="閉じる">×</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+      <div id="modalFooter" class="modal-foot"></div>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div class="toast-wrap"><div id="toast" class="toast"></div></div>
+
+  <!-- JSON復元用ファイル入力 -->
+  <input type="file" id="importJsonInput" accept="application/json,.json" class="hidden">
+
+  <script>
+    'use strict';
+
+    /* =========================================================================
+       1. アプリ基本設定（SITE_CONFIG）
+       ========================================================================= */
+    const SITE_CONFIG = {
+      appName: '公務員試験 学習＆日程ナビ 2027',
+      appUrl: '', // 空の場合は location.href.split('#')[0] を自動使用
+      operatorName: '公務員試験 学習＆日程ナビ'
+    };
+
+    /* =========================================================================
+       2. PWA 動的PNGアイコン（Canvas生成）＆ Manifest（Blob URL）設定
+       ========================================================================= */
+    (function setupPWA() {
+      try {
+        function createIconPng(size) {
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          // ネイビーグラデーション背景
+          const grad = ctx.createLinearGradient(0, 0, size, size);
+          grad.addColorStop(0, '#0f172a');
+          grad.addColorStop(1, '#1e3a8a');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, size, size);
+
+          // ゴールドのアクセント枠
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = Math.max(4, size * 0.04);
+          const pad = size * 0.1;
+          ctx.strokeRect(pad, pad, size - pad * 2, size - pad * 2);
+
+          // 中央テキスト「27」とサブ文字
+          ctx.fillStyle = '#ffffff';
+          ctx.font = `900 ${Math.round(size * 0.36)}px -apple-system, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('27', size / 2, size * 0.46);
+
+          ctx.fillStyle = '#fbbf24';
+          ctx.font = `800 ${Math.round(size * 0.13)}px -apple-system, sans-serif`;
+          ctx.fillText('公務員ナビ', size / 2, size * 0.74);
+
+          return canvas.toDataURL('image/png');
+        }
+
+        const icon192 = createIconPng(192);
+        const icon512 = createIconPng(512);
+        document.getElementById('appleTouchIcon').href = icon192;
+
+        const manifest = {
+          name: SITE_CONFIG.appName,
+          short_name: '公務員ナビ2027',
+          start_url: location.href.split('#')[0],
+          display: 'standalone',
+          background_color: '#f1f5f9',
+          theme_color: '#0f172a',
+          icons: [
+            { src: icon192, sizes: '192x192', type: 'image/png' },
+            { src: icon512, sizes: '512x512', type: 'image/png' }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        document.getElementById('dynamicManifest').href = URL.createObjectURL(blob);
+      } catch (e) {
+        // Canvas/Blob非対応環境では通常Webページとして動作
+      }
+    })();
+
+    /* =========================================================================
+       3. 全21区分の試験データベース（2027年度目安）
+       カテゴリ: 'national' (国家・司法・立法), 'local' (地方・自治体), 'other' (公安・準公務員・その他)
+       科目記号: 'req' (◎必須), 'opt' (○選択), 'desc' (△記述・一部), 'none' (－不要)
+       ========================================================================= */
+    const MATRIX_SUBJECTS = [
+      { key: 'sute', name: '数的処理', cat: '教養' },
+      { key: 'bunsho', name: '文章理解', cat: '教養' },
+      { key: 'chishiki', name: '一般知識・時事', cat: '教養' },
+      { key: 'ronbun', name: '教養論文', cat: '教養' },
+      { key: 'kenpo', name: '憲法', cat: '専門' },
+      { key: 'minpo', name: '民法', cat: '専門' },
+      { key: 'gyoseiho', name: '行政法', cat: '専門' },
+      { key: 'keizai', name: '経済学', cat: '専門' },
+      { key: 'zaisei', name: '財政学', cat: '専門' },
+      { key: 'seiji_gyosei', name: '政治・行政学', cat: '専門' },
+      { key: 'kaikei', name: '会計学', cat: '専門' },
+      { key: 'rodo_kei', name: '労働法・刑法等', cat: '専門' },
+      { key: 'gogaku', name: '語学・国際法', cat: '専門' }
+    ];
+
+    const EXAM_MASTER = [
+      // 【国家・司法・立法系（12区分）】
+      {
+        id: 'kokka_sogo', shortName: '国家総合職', name: '国家総合職（法律・経済・政治国際等）',
+        category: 'national', defaultDate: '2027-03-14', appPeriod: '2027年2月上旬〜中旬',
+        reqCount: '基礎30問＋専門択一40問＋記述3題',
+        overview: '【1次】基礎能力30問＋専門択一40問。【2次】専門記述3題・政策論文・人物試験。最終合格後の「官庁訪問」が内々定の鍵。2次配点比率が極めて高く、英語外部試験スコア加算の活用が定番。',
+        subjects: { sute:'req', bunsho:'req', chishiki:'req', ronbun:'desc', kenpo:'req', minpo:'req', gyoseiho:'req', keizai:'opt', zaisei:'opt', seiji_gyosei:'opt', kaikei:'none', rodo_kei:'opt', gogaku:'opt' }
+      },
+      {
+        id: 'kokka_ippan', shortName: '国家一般職', name: '国家一般職（大卒程度・行政）',
+        category: 'national', defaultDate: '2027-05-30', appPeriod: '2027年2月下旬〜3月下旬',
+        reqCount: '基礎30問＋専門16科目中8科目選択（40問）',
+        overview: '【1次】基礎能力30問＋専門択一40問（16科目から8科目選択）＋一般論文。【2次】個別面接＋官庁訪問。専門択一の配点が全体の4/9と非常に大きく、得意8科目で高得点を狙う戦略が王道。',
+        subjects: { sute:'req', bunsho:'req', chishiki:'req', ronbun:'desc', kenpo:'opt', minpo:'opt', gyoseiho:'opt', keizai:'opt', zaisei:'opt', seiji_gyosei:'opt', kaikei:'none', rodo_kei:'none', gogaku:'opt' }
+      },
+      {
+        id: 'kokuzei', shortName: '国税専門官', name: '国税専門官',
+        category: 'national', defaultDate: '2027-04-25', appPeriod: '2027年2月下旬〜3月下旬',
+        reqCount: '基礎30問＋必須2(民商・会計)＋選択6＋記述1',
+        overview: '【1次】基礎能力30問＋専門択一40問（民法・商法8問、会計学8問が必須＋選択6科目）＋専門記述1題（憲・民・経・会・社から選択）。【2次】個別面接・身体検査。会計学の早期対策が必須。',
+        subjects: { sute:'req', bunsho:'req', chishiki:'req', ronbun:'none', kenpo:'opt', minpo:'req', gyoseiho:'none', keizai:'opt', zaisei:'opt', seiji_gyosei:'none', kaikei:'req', rodo_kei:'none', gogaku:'none' }
+      },
+      {
+        id: 'zaimu', shortName: '財務専門官', name: '財務専門官',
+        category: 'national', defaultDate: '2027-04-25', appPeriod: '2027年2月下旬〜3月下旬',
+        reqCount: '基礎30問＋必須(憲行・経済)＋選択＋記述1',
+        overview: '【1次】基礎能力30問＋専門択一40問（憲法・行政法、経済学、財政学・経済事情が中核）＋専門記述1題。【2次】個別面接。国税専門官と1次同日実施のため出願時の選択に注意。',
+        subjects: { sute:'req', bunsho:'req', chishiki:'req', ronbun:'none', kenpo:'req', minpo:'opt', gyoseiho:'req', keizai:'req', zaisei:'req', seiji_gyosei:'opt', kaikei:'opt', rodo_kei:'none', gogaku:'none' }
+      },
+      {
+        id: 'roki', shortName: '労働基準監督官', name: '労働基準監督官（A・法文系）',
+        category: 'national', defaultDate: '2027-04-25', appPeriod: '2027年2月下旬〜3月下旬',
+        reqCount: '基礎30問＋労働法・労働事情必須＋選択＋記述2',
+        overview: '【1次】基礎能力30問＋専門択一40問（労働法・労働事情が必須、憲・行・民・経済等から選択）＋専門記述2題（労働法＋労働事情）。【2次】人物試験・身体検査。労働法対策が合否を分ける。',
+        subjects: { sute:'req', bunsho:'req', chishiki:'req', ronbun:'none', kenpo:'opt', minpo:'opt', gyoseiho:'opt', keizai:'opt', zaisei:'none', seiji_gyosei:'none', kaikei:'none', rodo_kei:'req', gogaku:'none' }
+      },
+      {
+        id: 'saibansho_ippan', shortName: '裁判所事務官', name: '裁判所職員 一般職（裁判所事務官）',
+        category: 'national', defaultDate: '2027-05-09', appPeriod: '2027年3月上旬〜下旬',
+        reqCount: '基礎30問＋専門30問(憲・民必須＋刑/経)＋憲法記述',
+        overview: '【1次】基礎能力30問＋専門択一30問（憲法7・民法13が必須、刑法10または経済理論10を選択）＋専門記述（憲法1題）。【2次】小論文・個別面接。行政法が出ない点が特徴で、民法と憲法記述の配点が重い。',
+        subjects: { sute:'req', bunsho:'req', chishiki:'req', ronbun:'desc', kenpo:'req', minpo:'req', gyoseiho:'none', keizai:'opt', zaisei:'none', seiji_gyosei:'none', kaikei:'none', rodo_kei:'opt', gogaku:'none' }
+      },
+      {
+        id: 'saibansho_sogo', shortName: '裁判所総合職', name: '裁判所職員 総合職（事務官・家裁調査官補）',
+        category: 'national', defaultDate: '2027-05-09', appPeriod: '2027年3月上旬〜下旬',
+        reqCount: '基礎30問＋専門択一30〜40問＋専門記述2題',
+        overview: '【1次】基礎能力＋専門択一（事務官は憲・民必須＋刑/経選択、家裁調査官補は心理・社会・教育等）。【2次】専門記述2題・政策論文・人物試験。一般職と1次同日実施。',
+        subjects: { sute:'req', bunsho:'req', chishiki:'req', ronbun:'desc', kenpo:'req', minpo:'req', gyoseiho:'none', keizai:'opt', zaisei:'none', seiji_gyosei:'none', kaikei:'none', rodo_kei:'opt', gogaku:'none' }
+      },
+      {
+        id: 'shugiin', shortName: '衆議院事務局', name: '衆議院事務局（総合職・一般職）',
+        category: 'national', defaultDate: '2027-05-16', appPeriod: '2027年3月下旬〜4月中旬',
+        reqCount: '教養択一＋専門択一（法・政・経等）＋論述',
+        overview: '【1次】教養試験＋専門択一（憲法・行政法・民法・政治学・経済学等から選択）。【2次】専門論述・教養論文・個別面接。立法府の事務局として議会制度・憲法への理解と人物評価が重視される。',
+        subjects: { sute:'req', bunsho:'req', chishiki:'req', ronbun:'desc', kenpo:'req', minpo:'opt', gyoseiho:'opt', keizai:'opt', zaisei:'opt', seiji_gyosei:'opt', kaikei:'none', rodo_kei:'none', gogaku:'opt' }
+      },
+      {
+        id: 'sangiin', shortName: '参議院事務局', name: '参議院事務局（総合職・一般職）',
+        category: 'national', defaultDate: '2027-05-16', appPeriod: '2027年3月下旬〜4月中旬',
+        reqCount: '教養択一＋専門択一（憲・行・民・経・政等）＋論文',
+        overview: '【1次】教養試験＋専門択一（憲法・行政法・民法・経済学・政治学等）。【2次】論文・専門記述（総合職）・個別面接。衆議院事務局と日程が近接・重複しやすいため最新案内の確認が必須。',
+        subjects: { sute:'req', bunsho:'req', chishiki:'req', ronbun:'desc', kenpo:'req', minpo:'opt', gyoseiho:'opt', keizai:'opt', zaisei:'opt', seiji_gyosei:'opt', kaikei:'none', rodo_kei:'none', gogaku:'opt' }
+      },
+      {
+        id: 'ndl', shortName: '国立国会図書館', name: '国立国会図書館（総合職・一般職）',
+        category: 'national', defaultDate: '2027-03-13', appPeriod: '2027年2月上旬〜下旬',
+        reqCount: '基礎能力＋専門択一/記述＋英語・論述',
+        overview: '【1次】基礎能力試験（3月中旬と非常に早い）。【2次】専門試験（択一または記述）・英語・小論文・面接。立法府の調査・資料機関として語学力や調査分析力が評価される。',
+        subjects: { sute:'req', bunsho:'req', chishiki:'req', ronbun:'desc', kenpo:'opt', minpo:'opt', gyoseiho:'opt', keizai:'opt', zaisei:'none', seiji_gyosei:'opt', kaikei:'none', rodo_kei:'none', gogaku:'req' }
+      },
+      {
+        id: 'boei_senmon', shortName: '防衛省専門職員', name: '防衛省専門職員',
+        category: 'national', defaultDate: '2027-06-06', appPeriod: '2027年3月下旬〜4月中旬',
+        reqCount: '基礎能力＋専門択一（語学・国際関係・憲・経）＋記述',
+        overview: '【1次】基礎能力＋専門択一（憲法・国際法・国際関係・経済学等）＋語学試験（英語等）＋専門記述。【2次】口述試験・外国語会話試験。安全保障・語学を活かしたい受験生に人気。',
+        subjects: { sute:'req', bunsho:'req', chishiki:'req', ronbun:'desc', kenpo:'req', minpo:'none', gyoseiho:'none', keizai:'opt', zaisei:'none', seiji_gyosei:'opt', kaikei:'none', rodo_kei:'none', gogaku:'req' }
+      },
+      {
+        id: 'gaimu_senmon', shortName: '外務省専門職員', name: '外務省専門職員',
+        category: 'national', defaultDate: '2027-05-23', appPeriod: '2027年3月下旬〜4月中旬',
+        reqCount: '基礎能力＋専門記述（憲・国際法・経）＋外国語',
+        overview: '【1次】基礎能力＋専門試験（憲法・国際法・経済学の記述式）＋外国語（筆記・和訳/外国語訳）。【2次】人物試験・外国語会話。極めて高い語学力と国際法の論述力が求められる。',
+        subjects: { sute:'req', bunsho:'req', chishiki:'req', ronbun:'none', kenpo:'desc', minpo:'none', gyoseiho:'none', keizai:'desc', zaisei:'none', seiji_gyosei:'none', kaikei:'none', rodo_kei:'none', gogaku:'req' }
+      },
+
+      // 【地方・自治体系（6区分）】
+      {
+        id: 'tocho', shortName: '東京都庁Ⅰ類B', name: '東京都庁（Ⅰ類B 一般方式・新方式）',
+        category: 'local', defaultDate: '2027-04-25', appPeriod: '2027年3月上旬〜下旬',
+        reqCount: '教養40問＋専門記述10科目中3科目＋論文',
+        overview: '【一般方式】教養択一40問＋専門記述3題（択一なし）＋論文。2次は個別面接1回。【新方式】教養＋プレゼンシート作成、2次以降プレゼン・グループワーク重視。論文と専門記述3科目の完成度が勝負。',
+        subjects: { sute:'req', bunsho:'req', chishiki:'opt', ronbun:'req', kenpo:'desc', minpo:'desc', gyoseiho:'desc', keizai:'desc', zaisei:'desc', seiji_gyosei:'desc', kaikei:'desc', rodo_kei:'none', gogaku:'none' }
+      },
+      {
+        id: 'tokubetsuku', shortName: '特別区Ⅰ類', name: '特別区（Ⅰ類 春試験）',
+        category: 'local', defaultDate: '2027-04-18', appPeriod: '2027年3月上旬〜下旬',
+        reqCount: '教養40問選択＋専門55問中40問選択＋論文',
+        overview: '【1次】教養択一40問＋専門択一40問（11科目55問から自由選択）＋論文。【2次】人事委員会面接（3分プレゼンあり）→最終合格後に各区の「区面接」。論文の配点が高く基礎〜標準問題での高得点勝負。',
+        subjects: { sute:'req', bunsho:'req', chishiki:'opt', ronbun:'req', kenpo:'opt', minpo:'opt', gyoseiho:'opt', keizai:'opt', zaisei:'opt', seiji_gyosei:'opt', kaikei:'opt', rodo_kei:'none', gogaku:'none' }
+      },
+      {
+        id: 'chiho_jokyu', shortName: '地方上級', name: '地方上級（都道府県庁）',
+        category: 'local', defaultDate: '2027-06-20', appPeriod: '2027年4月下旬〜5月中旬',
+        reqCount: '教養40〜50問＋専門40問（全国/関東/中部型）',
+        overview: '【1次】教養択一＋専門択一（法律・経済・行政系が中心）。【2次】論文・個別面接（複数回）・集団討論等。国家一般職や特別区と出題範囲が広く重複し、併願効率が高い。2次以降の面接配点が高い自治体が多い。',
+        subjects: { sute:'req', bunsho:'req', chishiki:'req', ronbun:'req', kenpo:'req', minpo:'req', gyoseiho:'req', keizai:'req', zaisei:'req', seiji_gyosei:'opt', kaikei:'none', rodo_kei:'opt', gogaku:'none' }
+      },
+      {
+        id: 'seirei', shortName: '政令指定都市', name: '政令指定都市（横浜・川崎・大阪等）',
+        category: 'local', defaultDate: '2027-06-20', appPeriod: '2027年4月下旬〜5月中旬',
+        reqCount: '教養40〜50問＋専門40問（SPI枠は専門なし）',
+        overview: '【一般事務】教養＋専門択一＋論文＋面接。【早期・民間併願枠】SPI3/SCOA＋ES（専門なし）が拡大中。自治体ごとに日程（地方上級と同日か別日か）が大きく異なるため個別編集推奨。',
+        subjects: { sute:'req', bunsho:'req', chishiki:'opt', ronbun:'req', kenpo:'opt', minpo:'opt', gyoseiho:'opt', keizai:'opt', zaisei:'opt', seiji_gyosei:'opt', kaikei:'none', rodo_kei:'none', gogaku:'none' }
+      },
+      {
+        id: 'shiyakusho', shortName: '一般市役所', name: '一般市役所（A・B・C・D日程）',
+        category: 'local', defaultDate: '2027-06-20', appPeriod: '日程により4月〜8月',
+        reqCount: '教養のみ／SPI・SCOA枠が多数（一部専門あり）',
+        overview: '6月A日程・7月B日程・9月C日程・10月D日程と複数チャンスあり。近年は専門試験を課さず「教養のみ」または「SPI3・SCOA＋面接重視」で採用する市役所が急増している。',
+        subjects: { sute:'req', bunsho:'req', chishiki:'opt', ronbun:'desc', kenpo:'opt', minpo:'opt', gyoseiho:'opt', keizai:'opt', zaisei:'none', seiji_gyosei:'opt', kaikei:'none', rodo_kei:'none', gogaku:'none' }
+      },
+      {
+        id: 'local_spi', shortName: '自治体SPI早期枠', name: '自治体 早期枠・SPI／SCOA枠',
+        category: 'local', defaultDate: '2027-03-21', appPeriod: '2027年1月下旬〜3月上旬',
+        reqCount: 'SPI3 / SCOA（基礎能力のみ・専門試験なし）',
+        overview: '特別区早期SPI枠、都庁新方式、各県庁・政令市の早期チャレンジ枠など。専門試験がなく民間就活と並行しやすい。ES・プレゼン・面接の比重が非常に高い。',
+        subjects: { sute:'req', bunsho:'req', chishiki:'none', ronbun:'desc', kenpo:'none', minpo:'none', gyoseiho:'none', keizai:'none', zaisei:'none', seiji_gyosei:'none', kaikei:'none', rodo_kei:'none', gogaku:'none' }
+      },
+
+      // 【公安・準公務員・その他（3区分）】
+      {
+        id: 'kokuritsu_univ', shortName: '国立大学法人', name: '国立大学法人等職員',
+        category: 'other', defaultDate: '2027-07-04', appPeriod: '2027年5月上旬〜下旬',
+        reqCount: '1次は教養試験40問のみ（専門なし）',
+        overview: '【1次】教養試験（多肢選択40問・2時間）のみ。【2次】各大学ごとの個別面接・集団討論等。厳密には準公務員だが、専門試験不要で夏前の定番併願先として極めて人気が高い。',
+        subjects: { sute:'req', bunsho:'req', chishiki:'req', ronbun:'none', kenpo:'none', minpo:'none', gyoseiho:'none', keizai:'none', zaisei:'none', seiji_gyosei:'none', kaikei:'none', rodo_kei:'none', gogaku:'none' }
+      },
+      {
+        id: 'police_fire', shortName: '警察官・消防官', name: '警察官・消防官（警視庁・県警・東京消防庁等）',
+        category: 'other', defaultDate: '2027-05-02', appPeriod: '2027年3月〜4月（第1回）',
+        reqCount: '教養45〜50問＋論文＋体力検査（専門なし）',
+        overview: '【1次】教養試験（またはSPI枠）＋論文・作文（警視庁は漢字テストあり）。【2次】個別面接・体力検査・身体検査・適性検査。専門試験が一切なく、教養と論文・体力・人物で勝負。',
+        subjects: { sute:'req', bunsho:'req', chishiki:'req', ronbun:'req', kenpo:'none', minpo:'none', gyoseiho:'none', keizai:'none', zaisei:'none', seiji_gyosei:'none', kaikei:'none', rodo_kei:'none', gogaku:'none' }
+      },
+      {
+        id: 'other_national', shortName: 'その他国家専門・公安', name: 'その他 国家専門職・公安系（まとめ枠）',
+        category: 'other', defaultDate: '2027-04-25', appPeriod: '2027年2月下旬〜3月下旬（自衛隊は別途）',
+        reqCount: '職種別に基礎能力＋専門択一/記述・体力検査',
+        overview: '法務省専門職員・皇宮護衛官・刑務官・海上保安官・航空管制官・食品衛生監視員・自衛隊幹部候補生をまとめた枠です。下の詳細アコーディオンから各職種の特徴・日程目安を確認できます。',
+        subjects: { sute:'req', bunsho:'req', chishiki:'req', ronbun:'desc', kenpo:'opt', minpo:'none', gyoseiho:'none', keizai:'none', zaisei:'none', seiji_gyosei:'none', kaikei:'none', rodo_kei:'opt', gogaku:'opt' },
+        subExams: [
+          { name: '法務省専門職員（人間科学）', date: '2027-04-25目安', detail: '矯正心理専門職・法務教官・保護観察官など。心理学・教育学・社会学・福祉学の専門択一＋記述。' },
+          { name: '皇宮護衛官（大卒程度）', date: '2027-04-25目安', detail: '基礎能力＋作文＋人物＋身体・体力検査。専門試験なし。' },
+          { name: '刑務官', date: '2027年9月頃目安', detail: '基礎能力＋作文＋人物＋身体・体力検査。秋日程で受験しやすい。' },
+          { name: '海上保安官（海上保安学校/大卒等）', date: '2027年5月/9月目安', detail: '基礎能力＋作文＋人物＋身体・体力検査（水泳等）。' },
+          { name: '航空管制官', date: '2027-04-25目安', detail: '基礎能力＋適性試験（空間把握等）＋外国語（英語リスニング含む）＋面接。' },
+          { name: '食品衛生監視員', date: '2027-04-25目安', detail: '基礎能力＋専門（公衆衛生・食品衛生・化学・生物等）。理系・栄養系向け。' },
+          { name: '自衛隊幹部候補生（一般）', date: '2027年4月〜5月目安', detail: '一般教養＋専門（法・経・国際等から選択）＋論述＋口述・身体検査。' }
+        ]
+      }
+    ];
+
+    function createDefaultSubjects() {
+      const base = [
+        { id: 'sub_sute', name: '数的処理（数的・判断・資料）', category: '教養', totalPages: 250, totalLectures: 20 },
+        { id: 'sub_bunsho', name: '文章理解（現代文・英文）', category: '教養', totalPages: 120, totalLectures: 10 },
+        { id: 'sub_jiji', name: '一般知識・時事・教養論文', category: '教養', totalPages: 180, totalLectures: 12 },
+        { id: 'sub_kenpo', name: '憲法', category: '専門', totalPages: 200, totalLectures: 16 },
+        { id: 'sub_minpo', name: '民法', category: '専門', totalPages: 320, totalLectures: 26 },
+        { id: 'sub_gyoseiho', name: '行政法', category: '専門', totalPages: 220, totalLectures: 18 },
+        { id: 'sub_keizai', name: '経済学（ミクロ・マクロ）', category: '専門', totalPages: 300, totalLectures: 24 },
+        { id: 'sub_zaisei', name: '財政学', category: '専門', totalPages: 120, totalLectures: 10 },
+        { id: 'sub_seiji', name: '政治学・行政学', category: '専門', totalPages: 180, totalLectures: 14 },
+        { id: 'sub_kaikei', name: '会計学（国税等）', category: '専門', totalPages: 150, totalLectures: 12 }
+      ];
+      return base.map(s => ({
+        id: s.id,
+        name: s.name,
+        category: s.category,
+        chapters: [
+          {
+            id: `${s.id}_ch1`,
+            title: '第1章（基礎・総論）',
+            donePages: 0,
+            totalPages: Math.round(s.totalPages / 2),
+            doneLectures: 0,
+            totalLectures: Math.round(s.totalLectures / 2),
+            completed: false
+          },
+          {
+            id: `${s.id}_ch2`,
+            title: '第2章（応用・過去問演習）',
+            donePages: 0,
+            totalPages: s.totalPages - Math.round(s.totalPages / 2),
+            doneLectures: 0,
+            totalLectures: s.totalLectures - Math.round(s.totalLectures / 2),
+            completed: false
+          }
+        ]
+      }));
+    }
+
+    function createDefaultState() {
+      const exams = {};
+      EXAM_MASTER.forEach(m => {
+        exams[m.id] = {
+          isTarget: ['kokka_ippan', 'kokuzei', 'tokubetsuku', 'chiho_jokyu'].includes(m.id),
+          firstDate: m.defaultDate,
+          memo: ''
+        };
+      });
+      return {
+        version: 2,
+        primaryExamId: 'kokka_ippan',
+        dailyGoalMinutes: 120,
+        exams,
+        subjects: createDefaultSubjects(),
+        studyLogs: [], // { id, date: 'YYYY-MM-DD', subject, minutes, memo, createdAt }
+        timerState: {
+          running: false,
+          startTimestamp: null,
+          accumulatedMs: 0,
+          subject: '数的処理（数的・判断・資料）',
+          memo: ''
+        },
+        lastBackupAt: null
+      };
+    }
+
+    /* =========================================================================
+       4. 既存URLのデータ引き継ぎ互換設計（最重要）
+       ========================================================================= */
+    const MAIN_STORAGE_KEY = 'komuin_navi_2027_state_v1';
+    const LEGACY_KEYS = [
+      'komuin_navi_2027_v2',
+      'komuin_study_navi_2027_public_v1',
+      'komuin_navi_2027',
+      'komuin_navi_data',
+      'komuin_app_v1',
+      'komuin_2027_data'
+    ];
+
+    // 旧バージョンID → 新バージョンIDの変換マップ
+    const LEGACY_EXAM_ID_MAP = {
+      national_sogo: 'kokka_sogo',
+      national_ippan: 'kokka_ippan',
+      tokyo: 'tocho',
+      tokubetsuku: 'tokubetsuku',
+      chihou_jokyu: 'chiho_jokyu',
+      seirei: 'seirei',
+      police_fire: 'police_fire'
+    };
+
+    /**
+     * 旧データまたはJSONバックアップを現在のv2スキーマへ非破壊マージする
+     */
+    function migrateAndMergeState(raw) {
+      const base = createDefaultState();
+      if (!raw || typeof raw !== 'object') return base;
+
+      // 1. 基本設定の補完
+      if (raw.primaryExamId && base.exams[raw.primaryExamId]) {
+        base.primaryExamId = raw.primaryExamId;
+      } else if (raw.primaryExamId && LEGACY_EXAM_ID_MAP[raw.primaryExamId]) {
+        base.primaryExamId = LEGACY_EXAM_ID_MAP[raw.primaryExamId];
+      }
+      if (Number(raw.dailyGoalMinutes) >= 15) {
+        base.dailyGoalMinutes = Math.min(720, Number(raw.dailyGoalMinutes));
+      }
+      if (raw.lastBackupAt) base.lastBackupAt = raw.lastBackupAt;
+
+      // 2. 試験区分データの非破壊マージ（旧「国家専門職」→国税・財務・労基へ引き継ぎ含む）
+      if (raw.exams && typeof raw.exams === 'object') {
+        // まず旧IDを新IDに正規化しつつ引き継ぎ
+        Object.entries(raw.exams).forEach(([oldKey, val]) => {
+          if (!val || typeof val !== 'object') return;
+          const isTarget = Boolean(val.isTarget);
+          const firstDate = val.firstDate || val.firstExamDate || '';
+          const memo = String(val.memo || '');
+
+          // 旧「国家専門職」の引き継ぎ
+          if (oldKey === 'national_senmon' || oldKey === 'kokka_senmon') {
+            ['kokuzei', 'zaimu', 'roki'].forEach(newId => {
+              if (!raw.exams[newId]) {
+                base.exams[newId].isTarget = isTarget;
+                if (firstDate) base.exams[newId].firstDate = firstDate;
+                if (memo) base.exams[newId].memo = memo;
+              }
+            });
+            return;
+          }
+
+          const mappedId = base.exams[oldKey] ? oldKey : LEGACY_EXAM_ID_MAP[oldKey];
+          if (mappedId && base.exams[mappedId]) {
+            base.exams[mappedId].isTarget = isTarget;
+            if (firstDate) base.exams[mappedId].firstDate = firstDate;
+            if (memo) base.exams[mappedId].memo = memo;
+          }
+        });
+      }
+
+      // 3. 科目・章別進捗の100%保持（旧形式の done/target 形式も自動変換）
+      if (Array.isArray(raw.subjects) && raw.subjects.length > 0) {
+        base.subjects = raw.subjects.map((s, idx) => {
+          const chapters = Array.isArray(s.chapters) && s.chapters.length > 0
+            ? s.chapters.map((c, cIdx) => {
+                const totalPages = Math.max(1, Number(c.totalPages ?? c.target ?? 20));
+                const donePages = Math.max(0, Math.min(totalPages, Number(c.donePages ?? c.done ?? 0)));
+                const totalLectures = Math.max(0, Number(c.totalLectures ?? 0));
+                const doneLectures = Math.max(0, Math.min(totalLectures, Number(c.doneLectures ?? 0)));
+                return {
+                  id: c.id || `ch_${idx}_${cIdx}`,
+                  title: String(c.title || `第${cIdx + 1}章`),
+                  donePages,
+                  totalPages,
+                  doneLectures,
+                  totalLectures,
+                  completed: Boolean(c.completed || (donePages >= totalPages && totalPages > 0))
+                };
+              })
+            : [{
+                id: `${s.id || 'sub'}_ch_migrated`,
+                title: '全体進捗（旧版より自動移行）',
+                donePages: Math.max(0, Number(s.done || 0)),
+                totalPages: Math.max(1, Number(s.target || 100)),
+                doneLectures: 0,
+                totalLectures: 0,
+                completed: Number(s.done || 0) >= Number(s.target || 100)
+              }];
+          return {
+            id: s.id || `sub_m_${idx}`,
+            name: String(s.name || '名称未設定'),
+            category: s.category === '教養' ? '教養' : '専門',
+            chapters
+          };
+        });
+      }
+
+      // 4. タイマーログ・タイマー状態の補完
+      if (Array.isArray(raw.studyLogs)) {
+        base.studyLogs = raw.studyLogs
+          .filter(l => l && l.date && Number(l.minutes) > 0)
+          .map(l => ({
+            id: l.id || uid('log'),
+            date: String(l.date),
+            subject: String(l.subject || 'その他'),
+            minutes: Math.max(1, Math.round(Number(l.minutes))),
+            memo: String(l.memo || ''),
+            createdAt: l.createdAt || new Date().toISOString()
+          }));
+      }
+
+      if (raw.timerState && typeof raw.timerState === 'object') {
+        base.timerState = {
+          running: Boolean(raw.timerState.running),
+          startTimestamp: raw.timerState.startTimestamp ? Number(raw.timerState.startTimestamp) : null,
+          accumulatedMs: Math.max(0, Number(raw.timerState.accumulatedMs) || 0),
+          subject: String(raw.timerState.subject || base.subjects[0]?.name || 'その他'),
+          memo: String(raw.timerState.memo || '')
+        };
+      }
+
+      return base;
+    }
+
+    function loadInitialState() {
+      try {
+        const mainRaw = localStorage.getItem(MAIN_STORAGE_KEY);
+        if (mainRaw) {
+          return migrateAndMergeState(JSON.parse(mainRaw));
+        }
+        // 既存の類似キーを自動スキャンしてデータを取り込む
+        for (const key of LEGACY_KEYS) {
+          const legacyRaw = localStorage.getItem(key);
+          if (legacyRaw) {
+            const migrated = migrateAndMergeState(JSON.parse(legacyRaw));
+            localStorage.setItem(MAIN_STORAGE_KEY, JSON.stringify(migrated));
+            return migrated;
+          }
+        }
+      } catch (e) {
+        // 破損時は安全に初期化
+      }
+      return createDefaultState();
+    }
+
+    let appState = loadInitialState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(MAIN_STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        showToast('端末の保存容量が不足しています', true);
+      }
+    }
+
+    /* =========================================================================
+       5. ユーティリティ関数
+       ========================================================================= */
+    function uid(prefix = 'id') {
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+    }
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function isValidUrl(u) {
+      return typeof u === 'string' && /^https?:\/\//i.test(u.trim());
+    }
+    function getAppUrl() {
+      return isValidUrl(SITE_CONFIG.appUrl) ? SITE_CONFIG.appUrl.trim() : location.href.split('#')[0];
+    }
+    function getTodayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function addDaysStr(baseDateStr, offsetDays) {
+      const [y, m, d] = baseDateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d + offsetDays);
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+    function getDaysUntil(dateStr) {
+      if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return null;
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const target = new Date(y, m - 1, d);
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      return Math.ceil((target - today) / 86400000);
+    }
+    function formatDateShort(dateStr) {
+      if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return '日程未定';
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const w = ['日', '月', '火', '水', '木', '金', '土'][new Date(y, m - 1, d).getDay()];
+      return `${y}/${m}/${d}(${w})`;
+    }
+    function formatMinutesJP(mins) {
+      const m = Math.max(0, Math.round(mins));
+      const h = Math.floor(m / 60);
+      const r = m % 60;
+      if (h === 0) return `${r}分`;
+      if (r === 0) return `${h}時間`;
+      return `${h}時間${r}分`;
+    }
+    function formatMsToHMS(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+      const s = String(totalSec % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+
+    /**
+     * 連続記録（ストリーク）と最長連続日数の算出
+     */
+    function calcStreakStats() {
+      const dateTotals = {};
+      appState.studyLogs.forEach(l => {
+        dateTotals[l.date] = (dateTotals[l.date] || 0) + l.minutes;
+      });
+      const activeDates = Object.keys(dateTotals).filter(d => dateTotals[d] >= 1).sort();
+      const activeSet = new Set(activeDates);
+
+      const today = getTodayStr();
+      const yesterday = addDaysStr(today, -1);
+      const hasToday = activeSet.has(today);
+      const hasYesterday = activeSet.has(yesterday);
+
+      let currentStreak = 0;
+      if (hasToday || hasYesterday) {
+        let cursor = hasToday ? today : yesterday;
+        while (activeSet.has(cursor)) {
+          currentStreak++;
+          cursor = addDaysStr(cursor, -1);
+        }
+      }
+
+      let bestStreak = 0;
+      let run = 0;
+      let prev = null;
+      activeDates.forEach(d => {
+        if (prev && addDaysStr(prev, 1) === d) run++;
+        else run = 1;
+        if (run > bestStreak) bestStreak = run;
+        prev = d;
+      });
+
+      return {
+        currentStreak,
+        bestStreak,
+        hasToday,
+        todayMinutes: dateTotals[today] || 0,
+        dateTotals
+      };
+    }
+
+    /**
+     * 志望試験同士の日程重複アラート
+     */
+    function getDuplicateDateAlerts() {
+      const map = {};
+      EXAM_MASTER.forEach(m => {
+        const u = appState.exams[m.id];
+        if (u && u.isTarget && u.firstDate) {
+          if (!map[u.firstDate]) map[u.firstDate] = [];
+          map[u.firstDate].push(m.shortName);
+        }
+      });
+      return Object.entries(map)
+        .filter(([, arr]) => arr.length >= 2)
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([date, names]) => ({ date, names }));
+    }
+
+    /**
+     * 全体の章別進捗サマリー＆1日あたりノルマ計算
+     */
+    function getOverallStudyProgress() {
+      let totalPages = 0, donePages = 0, totalChapters = 0, completedChapters = 0;
+      appState.subjects.forEach(s => {
+        (s.chapters || []).forEach(c => {
+          totalPages += Math.max(1, c.totalPages || 1);
+          donePages += Math.min(c.totalPages || 1, c.donePages || 0);
+          totalChapters++;
+          if (c.completed) completedChapters++;
+        });
+      });
+      const pct = totalPages > 0 ? Math.min(100, Math.round((donePages / totalPages) * 100)) : 0;
+      const primaryExam = EXAM_MASTER.find(m => m.id === appState.primaryExamId) || EXAM_MASTER[1];
+      const primaryDate = appState.exams[primaryExam.id]?.firstDate || primaryExam.defaultDate;
+      const daysLeft = Math.max(1, getDaysUntil(primaryDate) ?? 150);
+      const remainingPages = Math.max(0, totalPages - donePages);
+      const dailyPageQuota = remainingPages > 0 ? Math.ceil(remainingPages / daysLeft) : 0;
+      return { totalPages, donePages, remainingPages, pct, totalChapters, completedChapters, primaryExam, primaryDate, daysLeft, dailyPageQuota };
+    }
+
+    /* =========================================================================
+       6. トースト・モーダル・コピー・Xシェア機能
+       ========================================================================= */
+    let toastTimer = null;
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = `toast show${isError ? ' error' : ''}`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    function openModal({ title, bodyHtml, footerHtml = '', onOpen }) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = bodyHtml;
+      document.getElementById('modalFooter').innerHTML = footerHtml;
+      document.getElementById('modalBackdrop').classList.add('open');
+      if (typeof onOpen === 'function') onOpen();
+    }
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.remove('open');
+    }
+    document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+    document.getElementById('modalBackdrop').addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) closeModal();
+    });
+
+    function copyTextSafe(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('クリップボードにコピーしました');
+      } catch (e) {
+        showToast('コピーに失敗しました', true);
+      }
+      document.body.removeChild(ta);
+    }
+
+    /**
+     * X（Twitter）シェア用「今日の勉強報告」モーダル
+     */
+    function openXShareModal(latestMemo = '') {
+      const streak = calcStreakStats();
+      const prog = getOverallStudyProgress();
+      const today = getTodayStr();
+      const todayLogs = appState.studyLogs.filter(l => l.date === today);
+      const subjectNames = [...new Set(todayLogs.map(l => l.subject))].slice(0, 3);
+      const subjectLine = subjectNames.length > 0 ? `📚 科目：${subjectNames.join(' / ')}\n` : '';
+      const memoLine = latestMemo ? `📝 ${latestMemo}\n` : '';
+      const streakLine = streak.currentStreak > 0 ? `🔥 ${streak.currentStreak}日連続学習中！\n` : '';
+
+      const defaultText = [
+        `【今日の勉強報告】`,
+        `⏱ 本日の学習：${formatMinutesJP(streak.todayMinutes)}`,
+        streakLine.trim(),
+        `🎯 ${prog.primaryExam.shortName}まであと${prog.daysLeft}日`,
+        subjectLine.trim(),
+        memoLine.trim(),
+        `#2027公務員試験 #公務員試験 #勉強垢`,
+        getAppUrl()
+      ].filter(Boolean).join('\n');
+
+      openModal({
+        title: 'X（Twitter）で今日の勉強を報告',
+        bodyHtml: `
+          <div class="stack-sm">
+            <p class="card-sub" style="margin:0;">内容を自由に微調整してからポスト・コピーできます。</p>
+            <textarea id="xShareText" class="textarea" rows="8">${esc(defaultText)}</textarea>
+          </div>
+        `,
+        footerHtml: `
+          <button type="button" id="xCopyBtn" class="btn btn-outline btn-sm">文章をコピー</button>
+          <button type="button" id="xPostBtn" class="btn btn-x btn-sm">𝕏 開いてポスト</button>
+        `,
+        onOpen: () => {
+          document.getElementById('xCopyBtn').addEventListener('click', () => {
+            copyTextSafe(document.getElementById('xShareText').value);
+          });
+          document.getElementById('xPostBtn').addEventListener('click', () => {
+            const text = document.getElementById('xShareText').value;
+            const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
+            window.open(url, '_blank', 'noopener,noreferrer');
+          });
+        }
+      });
+    }
+
+    /**
+     * プライバシー・免責事項モーダル（データ端末内保存＆公式案内確認）
+     */
+    function openPrivacyModal() {
+      openModal({
+        title: 'プライバシー・免責事項',
+        bodyHtml: `
+          <div class="stack-sm" style="font-size:12px; color:var(--slate-700); line-height:1.65;">
+            <div style="background:var(--slate-50); padding:12px; border-radius:12px; border:1px solid var(--slate-200);">
+              <strong style="color:var(--navy-900);">1. データの保存について</strong><br>
+              本アプリで入力した学習進捗・タイマー記録・試験日程などのデータは、すべてご利用端末のブラウザ内（localStorage）にのみ保存されます。外部サーバーへの送信・収集は一切行いません。
+            </div>
+            <div style="background:var(--amber-50); padding:12px; border-radius:12px; border:1px solid #fde68a;">
+              <strong style="color:#92400e;">2. 試験日程・科目情報に関する免責事項</strong><br>
+              掲載している2027年度（令和9年度）の試験日程・試験概要・科目要否は過去実績等に基づく目安です。日程や出題科目は変更される可能性があるため、出願・受験の際は<strong>必ず各試験実施機関（人事院・各自治体等）の公式受験案内</strong>をご確認ください。
+            </div>
+          </div>
+        `,
+        footerHtml: `<button type="button" id="policyCloseBtn" class="btn btn-navy btn-sm">閉じる</button>`,
+        onOpen: () => document.getElementById('policyCloseBtn').addEventListener('click', closeModal)
+      });
+    }
+
+    /* =========================================================================
+       7. 共通UIパーツ（週間グラフ・フッター）
+       ========================================================================= */
+    function renderWeeklyChartCard(streakStats) {
+      const today = getTodayStr();
+      const days = [];
+      for (let i = 6; i >= 0; i--) {
+        const dStr = addDaysStr(today, -i);
+        const [y, m, d] = dStr.split('-').map(Number);
+        const w = ['日', '月', '火', '水', '木', '金', '土'][new Date(y, m - 1, d).getDay()];
+        days.push({
+          date: dStr,
+          label: i === 0 ? '今日' : `${d}(${w})`,
+          minutes: streakStats.dateTotals[dStr] || 0,
+          isToday: i === 0
+        });
+      }
+      const goal = Math.max(30, appState.dailyGoalMinutes || 120);
+      const maxVal = Math.max(goal * 1.25, ...days.map(d => d.minutes), 60);
+      const goalBottomPct = Math.min(92, Math.round((goal / maxVal) * 100));
+      const weekTotal = days.reduce((s, d) => s + d.minutes, 0);
+
+      return `
+        <section class="card">
+          <div class="card-title-row">
+            <div>
+              <h2 class="card-title">週間勉強グラフ（直近7日間）</h2>
+              <p class="card-sub">7日間合計：<strong>${formatMinutesJP(weekTotal)}</strong> ／ 1日目標：${formatMinutesJP(goal)}</p>
+            </div>
+            <span class="badge badge-amber">目標 ${formatMinutesJP(goal)}</span>
+          </div>
+          <div class="chart-wrap">
+            <div class="chart-goal-line" style="bottom: calc(${goalBottomPct}% * 0.78 + 20px);">
+              <span class="chart-goal-tag">目標</span>
+            </div>
+            ${days.map(d => {
+              const hPct = d.minutes > 0 ? Math.max(6, Math.round((d.minutes / maxVal) * 100)) : 0;
+              const shortLabel = d.minutes === 0 ? '-' : (d.minutes >= 60 ? `${(d.minutes / 60).toFixed(1)}h` : `${d.minutes}m`);
+              return `
+                <div class="chart-col">
+                  <span class="chart-val">${shortLabel}</span>
+                  <div class="chart-bar-bg">
+                    <div class="chart-bar ${d.isToday ? 'today' : ''}" style="height:${hPct}%;"></div>
+                  </div>
+                  <span class="chart-day ${d.isToday ? 'today' : ''}">${d.label}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderFooter() {
+      return `
+        <div class="footer-links">
+          <button type="button" class="open-privacy-btn">プライバシー・免責事項</button>
+          <div style="margin-top:4px;">© 2027 ${esc(SITE_CONFIG.operatorName)}</div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       8. UI状態 & 各タブ描画
+       ========================================================================= */
+    const ui = {
+      tab: 'home',
+      studyCat: 'all',
+      expandedSubs: new Set(),
+      schedSubTab: 'list', // 'list' | 'overview' | 'matrix'
+      schedCat: 'all', // 'all' | 'target' | 'national' | 'local' | 'other'
+      expandedOtherSub: false,
+      timerInterval: null
+    };
+
+    function renderApp() {
+      // ナビアクティブ更新
+      document.querySelectorAll('#bottomNav .nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === ui.tab);
+      });
+
+      const headerRight = document.getElementById('headerRight');
+      const headerSub = document.getElementById('headerSub');
+      const subs = {
+        home: '全21区分・学習ダッシュボード',
+        timer: '記録専用ストップウォッチ（スリープ対応）',
+        study: '章別進捗＆1日ノルマ自動計算',
+        schedule: '全21区分 日程・概要・科目比較',
+        settings: '志望区分・目標時間・バックアップ'
+      };
+      headerSub.textContent = subs[ui.tab] || '';
+
+      if (ui.tab === 'study') {
+        headerRight.innerHTML = `<button type="button" id="hdrAddSubBtn" class="header-btn">＋科目</button>`;
+        document.getElementById('hdrAddSubBtn').addEventListener('click', openAddSubjectModal);
+      } else {
+        headerRight.innerHTML = `<span class="header-badge">自動保存</span>`;
+      }
+
+      const main = document.getElementById('appMain');
+      if (ui.tab === 'home') { main.innerHTML = renderHomeTab(); bindHomeEvents(); }
+      else if (ui.tab === 'timer') { main.innerHTML = renderTimerTab(); bindTimerEvents(); }
+      else if (ui.tab === 'study') { main.innerHTML = renderStudyTab(); bindStudyEvents(); }
+      else if (ui.tab === 'schedule') { main.innerHTML = renderScheduleTab(); bindScheduleEvents(); }
+      else if (ui.tab === 'settings') { main.innerHTML = renderSettingsTab(); bindSettingsEvents(); }
+
+      // 共通イベント
+      document.querySelectorAll('.open-privacy-btn').forEach(b => b.addEventListener('click', openPrivacyModal));
+    }
+
+    /* -------------------------------------------------------------------------
+       8-1. ホームタブ
+       ------------------------------------------------------------------------- */
+    function renderHomeTab() {
+      const streak = calcStreakStats();
+      const prog = getOverallStudyProgress();
+      const dups = getDuplicateDateAlerts();
+      const targetExams = EXAM_MASTER
+        .map(m => ({ m, u: appState.exams[m.id] }))
+        .filter(x => x.u && x.u.isTarget)
+        .sort((a, b) => (a.u.firstDate || '9999').localeCompare(b.u.firstDate || '9999'))
+        .slice(0, 5);
+
+      return `
+        <div class="stack">
+          ${dups.length > 0 ? `
+            <div class="alert-box alert-rose">
+              <div style="font-size:18px;">⚠️</div>
+              <div>
+                <strong>志望試験の1次日程が重複しています</strong>
+                ${dups.map(d => `<div style="margin-top:2px;">・${formatDateShort(d.date)}：${d.names.join(' × ')}</div>`).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- 第一志望カウントダウン ヒーローカード -->
+          <section class="card card-hero">
+            <div class="flex-between" style="align-items:flex-start;">
+              <div>
+                <span class="badge" style="background:rgba(255,255,255,0.16); color:#e0f2fe;">第一志望カウントダウン</span>
+                <h2 style="margin:8px 0 2px; font-size:20px; font-weight:900;">${esc(prog.primaryExam.shortName)}</h2>
+                <div style="font-size:12px; color:#bfdbfe;">1次目安：${formatDateShort(prog.primaryDate)}</div>
+              </div>
+              <div style="background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.2); border-radius:16px; padding:10px 14px; text-align:right;">
+                <div style="font-size:10px; color:#bfdbfe;">本試験まであと</div>
+                <div style="font-size:30px; font-weight:900; line-height:1.1;">${prog.daysLeft}<span style="font-size:12px; margin-left:2px;">日</span></div>
+              </div>
+            </div>
+            <div style="margin-top:14px; padding-top:12px; border-top:1px solid rgba(255,255,255,0.15);" class="flex-between">
+              <div style="font-size:11px; color:#e0f2fe;">
+                1日ページ目安：<strong>${prog.dailyPageQuota}p</strong>（全体 ${prog.pct}%）
+              </div>
+              <button type="button" id="homeGoTimerBtn" class="btn btn-amber btn-sm">⏱ 今すぐ計測</button>
+            </div>
+          </section>
+
+          <!-- 今日の勉強時間 & 連続記録（ストリーク） -->
+          <section class="grid-2">
+            <div class="card" style="padding:14px;">
+              <div class="card-sub" style="margin:0;">今日の勉強時間</div>
+              <div style="font-size:22px; font-weight:900; color:var(--navy-900); margin:4px 0;">${formatMinutesJP(streak.todayMinutes)}</div>
+              <div class="progress-track">
+                <div class="progress-fill emerald" style="width:${Math.min(100, Math.round((streak.todayMinutes / Math.max(1, appState.dailyGoalMinutes)) * 100))}%;"></div>
+              </div>
+              <div class="card-sub" style="margin-top:4px;">目標 ${formatMinutesJP(appState.dailyGoalMinutes)}</div>
+            </div>
+
+            <div class="card" style="padding:14px;">
+              <div class="card-sub" style="margin:0;">連続学習ストリーク</div>
+              <div style="font-size:22px; font-weight:900; color:var(--amber-500); margin:4px 0;">🔥 ${streak.currentStreak}日</div>
+              <div style="font-size:10px; font-weight:700; color:${streak.hasToday ? 'var(--emerald-600)' : '#b45309'};">
+                ${streak.hasToday ? '✅ 今日も記録済み！' : (streak.currentStreak > 0 ? '⚡ 今日も記録して継続！' : 'まずは1分からスタート')}
+              </div>
+              <div class="card-sub" style="margin-top:2px;">最長記録：${streak.bestStreak}日</div>
+            </div>
+          </section>
+
+          <!-- Xシェアボタン -->
+          <button type="button" id="homeXShareBtn" class="btn btn-x btn-block">
+            𝕏 今日の勉強を報告してシェア
+          </button>
+
+          <!-- 週間勉強グラフ -->
+          ${renderWeeklyChartCard(streak)}
+
+          <!-- 直近の志望試験スケジュール -->
+          <section class="card">
+            <div class="card-title-row">
+              <h2 class="card-title">志望試験スケジュール（上位5件）</h2>
+              <button type="button" data-jump="schedule" class="jump-btn" style="font-size:12px; font-weight:700; color:var(--blue-600);">全21区分 →</button>
+            </div>
+            ${targetExams.length === 0 ? `
+              <p class="card-sub" style="text-align:center; padding:12px 0;">志望区分が未選択です。「設定」から選べます。</p>
+            ` : `
+              <div class="stack-sm">
+                ${targetExams.map(({ m, u }) => {
+                  const d = getDaysUntil(u.firstDate);
+                  return `
+                    <div class="flex-between" style="background:var(--slate-50); padding:10px 12px; border-radius:12px; border:1px solid var(--slate-100);">
+                      <div>
+                        <div style="font-size:13px; font-weight:800; color:var(--navy-900);">${esc(m.shortName)}</div>
+                        <div style="font-size:11px; color:var(--slate-500);">${formatDateShort(u.firstDate)}</div>
+                      </div>
+                      <span class="badge ${d !== null && d >= 0 ? 'badge-navy' : 'badge-slate'}">${d !== null ? (d >= 0 ? `あと${d}日` : '終了') : '未定'}</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </section>
+
+          <!-- 全体進捗サマリー -->
+          <section class="card">
+            <div class="card-title-row">
+              <h2 class="card-title">テキスト・章別進捗サマリー</h2>
+              <button type="button" data-jump="study" class="jump-btn" style="font-size:12px; font-weight:700; color:var(--blue-600);">進捗管理 →</button>
+            </div>
+            <div class="flex-between" style="font-size:12px; margin-bottom:6px;">
+              <span>総進捗：<strong>${prog.donePages}</strong> / ${prog.totalPages} ページ</span>
+              <strong style="color:var(--blue-600);">${prog.pct}%</strong>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:${prog.pct}%;"></div></div>
+            <p class="card-sub" style="margin-top:6px;">完了章：${prog.completedChapters} / ${prog.totalChapters}章</p>
+          </section>
+
+          ${renderFooter()}
+        </div>
+      `;
+    }
+
+    function bindHomeEvents() {
+      document.getElementById('homeGoTimerBtn').addEventListener('click', () => {
+        ui.tab = 'timer'; renderApp(); window.scrollTo(0, 0);
+      });
+      document.getElementById('homeXShareBtn').addEventListener('click', () => openXShareModal());
+      document.querySelectorAll('.jump-btn').forEach(b => {
+        b.addEventListener('click', () => { ui.tab = b.dataset.jump; renderApp(); window.scrollTo(0, 0); });
+      });
+    }
+
+    /* -------------------------------------------------------------------------
+       8-2. タイマータブ（記録専用・スリープ対応・手動追加・内訳・履歴）
+       ------------------------------------------------------------------------- */
+    function getCurrentTimerElapsedMs() {
+      const ts = appState.timerState;
+      if (ts.running && ts.startTimestamp) {
+        return ts.accumulatedMs + Math.max(0, Date.now() - ts.startTimestamp);
+      }
+      return ts.accumulatedMs || 0;
+    }
+
+    function getTimerSubjectOptions() {
+      const names = appState.subjects.map(s => s.name);
+      ['論文・面接対策', '英語・TOEIC', 'その他'].forEach(extra => {
+        if (!names.includes(extra)) names.push(extra);
+      });
+      return names;
+    }
+
+    function renderTimerTab() {
+      const ts = appState.timerState;
+      const elapsed = getCurrentTimerElapsedMs();
+      const opts = getTimerSubjectOptions();
+      const today = getTodayStr();
+      const recentLogs = [...appState.studyLogs].reverse().slice(0, 15);
+
+      // 直近7日間の科目別集計
+      const cutoff = addDaysStr(today, -6);
+      const bySubject = {};
+      appState.studyLogs.filter(l => l.date >= cutoff).forEach(l => {
+        bySubject[l.subject] = (bySubject[l.subject] || 0) + l.minutes;
+      });
+      const subjectEntries = Object.entries(bySubject).sort((a, b) => b[1] - a[1]);
+      const maxSubMin = Math.max(1, ...subjectEntries.map(e => e[1]));
+
+      return `
+        <div class="stack">
+          <!-- 記録専用ストップウォッチ -->
+          <section class="card stack-sm">
+            <div class="flex-between">
+              <h2 class="card-title">勉強時間タイマー（記録専用）</h2>
+              <span class="badge ${ts.running ? 'badge-emerald' : 'badge-slate'}">${ts.running ? '● 計測中' : '待機中'}</span>
+            </div>
+
+            <div id="timerDisplay" class="timer-display ${ts.running ? 'running' : ''}">${formatMsToHMS(elapsed)}</div>
+
+            <div class="field">
+              <label for="timerSubjectSel">計測する科目</label>
+              <select id="timerSubjectSel" class="select">
+                ${opts.map(n => `<option value="${esc(n)}" ${ts.subject === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="timerMemoInput">ひとことメモ（任意）</label>
+              <input type="text" id="timerMemoInput" class="input" value="${esc(ts.memo)}" placeholder="例：スー過去 民法 第2章 20問">
+            </div>
+
+            <div class="grid-2" style="margin-top:4px;">
+              ${ts.running
+                ? `<button type="button" id="timerPauseBtn" class="btn btn-amber">⏸ 一時停止</button>`
+                : `<button type="button" id="timerStartBtn" class="btn btn-primary">▶ ${elapsed > 0 ? '再開する' : 'スタート'}</button>`
+              }
+              <button type="button" id="timerFinishBtn" class="btn btn-emerald">✅ 記録して終了</button>
+            </div>
+            <button type="button" id="timerResetBtn" class="btn btn-ghost btn-sm btn-block">リセット</button>
+            <p class="card-sub" style="text-align:center;">※画面を閉じても開始時刻から正確に計測が継続されます。</p>
+          </section>
+
+          <!-- 手動で勉強時間を追加 -->
+          <section class="card stack-sm">
+            <h2 class="card-title">手動で勉強時間を追加（押し忘れ用）</h2>
+            <div class="grid-2">
+              <div class="field">
+                <label for="manualDate">日付</label>
+                <input type="date" id="manualDate" class="input" value="${today}">
+              </div>
+              <div class="field">
+                <label for="manualMinutes">勉強時間（分）</label>
+                <input type="number" id="manualMinutes" class="input" min="1" max="720" value="30">
+              </div>
+            </div>
+            <div class="field">
+              <label for="manualSubject">科目</label>
+              <select id="manualSubject" class="select">
+                ${opts.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field">
+              <label for="manualMemo">メモ（任意）</label>
+              <input type="text" id="manualMemo" class="input" placeholder="例：図書館で数的推理の復習">
+            </div>
+            <button type="button" id="manualAddBtn" class="btn btn-navy btn-block">＋ 手動で記録を追加</button>
+          </section>
+
+          <!-- 直近7日間の科目別内訳 -->
+          <section class="card">
+            <h2 class="card-title" style="margin-bottom:10px;">直近7日間の科目別内訳</h2>
+            ${subjectEntries.length === 0 ? `
+              <p class="card-sub" style="text-align:center; padding:10px 0;">まだ記録がありません。</p>
+            ` : `
+              <div class="stack-sm">
+                ${subjectEntries.map(([name, mins]) => `
+                  <div>
+                    <div class="flex-between" style="font-size:12px; margin-bottom:3px;">
+                      <span style="font-weight:700;">${esc(name)}</span>
+                      <span style="font-weight:800; color:var(--navy-900);">${formatMinutesJP(mins)}</span>
+                    </div>
+                    <div class="progress-track">
+                      <div class="progress-fill" style="width:${Math.round((mins / maxSubMin) * 100)}%;"></div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </section>
+
+          <!-- 最近の記録リスト -->
+          <section class="card">
+            <h2 class="card-title" style="margin-bottom:10px;">最近の学習ログ（最新15件）</h2>
+            ${recentLogs.length === 0 ? `
+              <p class="card-sub" style="text-align:center; padding:10px 0;">記録を追加するとここに表示されます。</p>
+            ` : `
+              <div class="stack-sm">
+                ${recentLogs.map(l => `
+                  <div class="flex-between" style="background:var(--slate-50); padding:10px 12px; border-radius:12px; border:1px solid var(--slate-100);">
+                    <div style="min-width:0;">
+                      <div style="font-size:11px; color:var(--slate-500);">${formatDateShort(l.date)} ・ <strong style="color:var(--navy-900);">${formatMinutesJP(l.minutes)}</strong></div>
+                      <div style="font-size:12px; font-weight:800; color:var(--slate-900);">${esc(l.subject)}</div>
+                      ${l.memo ? `<div style="font-size:11px; color:var(--slate-500);">${esc(l.memo)}</div>` : ''}
+                    </div>
+                    <button type="button" data-del-log="${l.id}" class="del-log-btn btn btn-ghost btn-sm" style="color:var(--rose-600);">削除</button>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </section>
+
+          ${renderFooter()}
+        </div>
+      `;
+    }
+
+    function bindTimerEvents() {
+      const subSel = document.getElementById('timerSubjectSel');
+      const memoInput = document.getElementById('timerMemoInput');
+      subSel.addEventListener('change', () => { appState.timerState.subject = subSel.value; saveState(); });
+      memoInput.addEventListener('input', () => { appState.timerState.memo = memoInput.value; saveState(); });
+
+      const startBtn = document.getElementById('timerStartBtn');
+      if (startBtn) {
+        startBtn.addEventListener('click', () => {
+          appState.timerState.running = true;
+          appState.timerState.startTimestamp = Date.now();
+          saveState();
+          renderApp();
+        });
+      }
+
+      const pauseBtn = document.getElementById('timerPauseBtn');
+      if (pauseBtn) {
+        pauseBtn.addEventListener('click', () => {
+          appState.timerState.accumulatedMs = getCurrentTimerElapsedMs();
+          appState.timerState.running = false;
+          appState.timerState.startTimestamp = null;
+          saveState();
+          renderApp();
+        });
+      }
+
+      document.getElementById('timerResetBtn').addEventListener('click', () => {
+        appState.timerState.running = false;
+        appState.timerState.startTimestamp = null;
+        appState.timerState.accumulatedMs = 0;
+        saveState();
+        renderApp();
+        showToast('タイマーをリセットしました');
+      });
+
+      document.getElementById('timerFinishBtn').addEventListener('click', () => {
+        const elapsedMs = getCurrentTimerElapsedMs();
+        if (elapsedMs < 10000) {
+          showToast('10秒以上計測してから記録してください', true);
+          return;
+        }
+        const mins = Math.max(1, Math.round(elapsedMs / 60000));
+        const subject = appState.timerState.subject || subSel.value;
+        const memo = (appState.timerState.memo || memoInput.value).trim();
+
+        appState.studyLogs.push({
+          id: uid('log'),
+          date: getTodayStr(),
+          subject,
+          minutes: mins,
+          memo,
+          createdAt: new Date().toISOString()
+        });
+        appState.timerState.running = false;
+        appState.timerState.startTimestamp = null;
+        appState.timerState.accumulatedMs = 0;
+        appState.timerState.memo = '';
+        saveState();
+        renderApp();
+
+        // 記録完了ダイアログ（Xシェアボタン付き）
+        openModal({
+          title: '🎉 お疲れさまでした！記録を保存しました',
+          bodyHtml: `
+            <div style="text-align:center; padding:8px 0;">
+              <div style="font-size:28px; font-weight:900; color:var(--emerald-600);">${formatMinutesJP(mins)}</div>
+              <div style="font-size:13px; font-weight:800; color:var(--navy-900); margin-top:4px;">${esc(subject)}</div>
+              ${memo ? `<p class="card-sub" style="margin-top:4px;">${esc(memo)}</p>` : ''}
+            </div>
+          `,
+          footerHtml: `
+            <button type="button" id="doneCloseBtn" class="btn btn-ghost btn-sm">閉じる</button>
+            <button type="button" id="doneShareBtn" class="btn btn-x btn-sm">𝕏 今日の勉強を報告</button>
+          `,
+          onOpen: () => {
+            document.getElementById('doneCloseBtn').addEventListener('click', closeModal);
+            document.getElementById('doneShareBtn').addEventListener('click', () => {
+              closeModal();
+              openXShareModal(memo);
+            });
+          }
+        });
+      });
+
+      // 手動追加
+      document.getElementById('manualAddBtn').addEventListener('click', () => {
+        const date = document.getElementById('manualDate').value || getTodayStr();
+        const mins = Math.max(1, Math.min(720, Math.round(Number(document.getElementById('manualMinutes').value) || 0)));
+        const subject = document.getElementById('manualSubject').value;
+        const memo = document.getElementById('manualMemo').value.trim();
+        appState.studyLogs.push({ id: uid('log'), date, subject, minutes: mins, memo, createdAt: new Date().toISOString() });
+        saveState();
+        showToast(`${subject} を ${formatMinutesJP(mins)} 記録しました`);
+        renderApp();
+      });
+
+      // ログ削除
+      document.querySelectorAll('.del-log-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          appState.studyLogs = appState.studyLogs.filter(l => l.id !== btn.dataset.delLog);
+          saveState();
+          showToast('学習ログを削除しました');
+          renderApp();
+        });
+      });
+    }
+
+    // 1秒ごとのタイマー表示更新（画面表示中のみDOM更新）
+    setInterval(() => {
+      if (ui.tab === 'timer' && appState.timerState.running) {
+        const disp = document.getElementById('timerDisplay');
+        if (disp) disp.textContent = formatMsToHMS(getCurrentTimerElapsedMs());
+      }
+    }, 1000);
+
+    /* -------------------------------------------------------------------------
+       8-3. 学習・章別タブ
+       ------------------------------------------------------------------------- */
+    function renderStudyTab() {
+      const prog = getOverallStudyProgress();
+      const filtered = appState.subjects.filter(s => ui.studyCat === 'all' || s.category === ui.studyCat);
+
+      return `
+        <div class="stack">
+          <!-- 1日あたりノルマ自動計算カード -->
+          <section class="card" style="background:linear-gradient(135deg, var(--blue-50), #ffffff); border-color:var(--blue-100);">
+            <div class="flex-between">
+              <div>
+                <div class="card-sub" style="margin:0;">${esc(prog.primaryExam.shortName)}（あと${prog.daysLeft}日）から逆算</div>
+                <div style="font-size:18px; font-weight:900; color:var(--navy-900); margin-top:2px;">1日ノルマ目安：${prog.dailyPageQuota} ページ</div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:20px; font-weight:900; color:var(--blue-600);">${prog.pct}%</div>
+                <div class="card-sub">残 ${prog.remainingPages}p</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 分野フィルタ -->
+          <div class="segmented segmented-3">
+            <button type="button" data-scat="all" class="seg-btn study-cat-btn ${ui.studyCat === 'all' ? 'active' : ''}">すべて</button>
+            <button type="button" data-scat="教養" class="seg-btn study-cat-btn ${ui.studyCat === '教養' ? 'active' : ''}">教養</button>
+            <button type="button" data-scat="専門" class="seg-btn study-cat-btn ${ui.studyCat === '専門' ? 'active' : ''}">専門</button>
+          </div>
+
+          <!-- 科目アコーディオン一覧 -->
+          <div class="stack-sm">
+            ${filtered.map(sub => {
+              const totP = sub.chapters.reduce((a, c) => a + Math.max(1, c.totalPages), 0);
+              const donP = sub.chapters.reduce((a, c) => a + Math.min(c.totalPages, c.donePages), 0);
+              const pct = totP > 0 ? Math.min(100, Math.round((donP / totP) * 100)) : 0;
+              const isOpen = ui.expandedSubs.has(sub.id);
+              return `
+                <article class="card" style="padding:14px;">
+                  <div class="flex-between" style="cursor:pointer;" data-toggle-sub="${sub.id}">
+                    <div style="min-width:0; flex:1;">
+                      <div class="flex-wrap" style="margin-bottom:4px;">
+                        <span class="badge ${sub.category === '教養' ? 'badge-navy' : 'badge-amber'}">${sub.category}</span>
+                        <span class="badge badge-slate">${sub.chapters.length}章</span>
+                      </div>
+                      <div style="font-size:14px; font-weight:800; color:var(--navy-900);">${esc(sub.name)}</div>
+                      <div class="flex-between" style="font-size:11px; color:var(--slate-500); margin:6px 0 4px;">
+                        <span>${donP} / ${totP} ページ</span>
+                        <strong style="color:${pct === 100 ? 'var(--emerald-600)' : 'var(--blue-600)'};">${pct}%</strong>
+                      </div>
+                      <div class="progress-track"><div class="progress-fill ${pct === 100 ? 'emerald' : ''}" style="width:${pct}%;"></div></div>
+                    </div>
+                    <div style="font-size:16px; color:var(--slate-400); padding-left:8px;">${isOpen ? '▲' : '▼'}</div>
+                  </div>
+
+                  ${isOpen ? `
+                    <div class="acc-body stack-sm">
+                      ${sub.chapters.map(ch => {
+                        const cPct = ch.totalPages > 0 ? Math.min(100, Math.round((ch.donePages / ch.totalPages) * 100)) : 0;
+                        return `
+                          <div style="background:${ch.completed ? 'var(--emerald-50)' : 'var(--slate-50)'}; border:1px solid ${ch.completed ? '#a7f3d0' : 'var(--slate-200)'}; border-radius:12px; padding:10px;">
+                            <div class="flex-between" style="margin-bottom:6px;">
+                              <label style="display:flex; align-items:center; gap:7px; font-size:12px; font-weight:800; cursor:pointer;">
+                                <input type="checkbox" class="ch-comp-chk" data-ch="${sub.id}:${ch.id}" ${ch.completed ? 'checked' : ''} style="width:18px; height:18px;">
+                                <span>${esc(ch.title)}</span>
+                              </label>
+                              <button type="button" class="del-ch-btn" data-ch="${sub.id}:${ch.id}" style="font-size:11px; color:var(--slate-400);">削除</button>
+                            </div>
+
+                            <!-- ページ進捗 -->
+                            <div class="flex-between" style="font-size:11px; margin-bottom:6px;">
+                              <span>ページ：<strong>${ch.donePages}</strong> / ${ch.totalPages} (${cPct}%)</span>
+                              <div style="display:flex; gap:4px;">
+                                <button type="button" class="btn btn-ghost btn-sm ch-page-btn" data-act="${sub.id}:${ch.id}:-5">-5</button>
+                                <button type="button" class="btn btn-primary btn-sm ch-page-btn" data-act="${sub.id}:${ch.id}:5">+5</button>
+                                <button type="button" class="btn btn-navy btn-sm ch-page-btn" data-act="${sub.id}:${ch.id}:10">+10</button>
+                              </div>
+                            </div>
+
+                            <!-- 講義視聴数進捗 -->
+                            ${ch.totalLectures > 0 ? `
+                              <div class="flex-between" style="font-size:11px;">
+                                <span>講義数：<strong>${ch.doneLectures}</strong> / ${ch.totalLectures}コマ</span>
+                                <div style="display:flex; gap:4px;">
+                                  <button type="button" class="btn btn-ghost btn-sm ch-lec-btn" data-act="${sub.id}:${ch.id}:-1">-1</button>
+                                  <button type="button" class="btn btn-emerald btn-sm ch-lec-btn" data-act="${sub.id}:${ch.id}:1">+1コマ</button>
+                                </div>
+                              </div>
+                            ` : ''}
+                          </div>
+                        `;
+                      }).join('')}
+                      <div class="flex-between" style="margin-top:4px;">
+                        <button type="button" class="btn btn-outline btn-sm add-ch-btn" data-sub="${sub.id}">＋ 章を追加</button>
+                        <button type="button" class="btn btn-ghost btn-sm del-sub-btn" data-sub="${sub.id}" style="color:var(--rose-600);">この科目を削除</button>
+                      </div>
+                    </div>
+                  ` : ''}
+                </article>
+              `;
+            }).join('')}
+          </div>
+
+          ${renderFooter()}
+        </div>
+      `;
+    }
+
+    function bindStudyEvents() {
+      document.querySelectorAll('.study-cat-btn').forEach(b => {
+        b.addEventListener('click', () => { ui.studyCat = b.dataset.scat; renderApp(); });
+      });
+      document.querySelectorAll('[data-toggle-sub]').forEach(el => {
+        el.addEventListener('click', () => {
+          const id = el.dataset.toggleSub;
+          if (ui.expandedSubs.has(id)) ui.expandedSubs.delete(id);
+          else ui.expandedSubs.add(id);
+          renderApp();
+        });
+      });
+      document.querySelectorAll('.ch-comp-chk').forEach(chk => {
+        chk.addEventListener('change', () => {
+          const [sid, cid] = chk.dataset.ch.split(':');
+          const ch = appState.subjects.find(s => s.id === sid)?.chapters.find(c => c.id === cid);
+          if (!ch) return;
+          ch.completed = chk.checked;
+          if (ch.completed) {
+            ch.donePages = ch.totalPages;
+            ch.doneLectures = ch.totalLectures;
+          }
+          saveState(); renderApp();
+        });
+      });
+      document.querySelectorAll('.ch-page-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const [sid, cid, d] = btn.dataset.act.split(':');
+          const ch = appState.subjects.find(s => s.id === sid)?.chapters.find(c => c.id === cid);
+          if (!ch) return;
+          ch.donePages = Math.max(0, Math.min(ch.totalPages, ch.donePages + Number(d)));
+          ch.completed = ch.donePages >= ch.totalPages;
+          saveState(); renderApp();
+        });
+      });
+      document.querySelectorAll('.ch-lec-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const [sid, cid, d] = btn.dataset.act.split(':');
+          const ch = appState.subjects.find(s => s.id === sid)?.chapters.find(c => c.id === cid);
+          if (!ch) return;
+          ch.doneLectures = Math.max(0, Math.min(ch.totalLectures, ch.doneLectures + Number(d)));
+          saveState(); renderApp();
+        });
+      });
+      document.querySelectorAll('.add-ch-btn').forEach(btn => {
+        btn.addEventListener('click', () => openAddChapterModal(btn.dataset.sub));
+      });
+      document.querySelectorAll('.del-ch-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const [sid, cid] = btn.dataset.ch.split(':');
+          const sub = appState.subjects.find(s => s.id === sid);
+          if (!sub) return;
+          sub.chapters = sub.chapters.filter(c => c.id !== cid);
+          saveState(); renderApp(); showToast('章を削除しました');
+        });
+      });
+      document.querySelectorAll('.del-sub-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sid = btn.dataset.sub;
+          appState.subjects = appState.subjects.filter(s => s.id !== sid);
+          saveState(); renderApp(); showToast('科目を削除しました');
+        });
+      });
+    }
+
+    function openAddSubjectModal() {
+      openModal({
+        title: '新しい科目を追加',
+        bodyHtml: `
+          <div class="stack-sm">
+            <div class="field"><label>科目名</label><input type="text" id="newSubName" class="input" placeholder="例：労働法、刑法、国際法"></div>
+            <div class="field"><label>分野</label><select id="newSubCat" class="select"><option value="専門">専門科目</option><option value="教養">教養科目</option></select></div>
+            <div class="grid-2">
+              <div class="field"><label>総ページ数</label><input type="number" id="newSubPages" class="input" min="1" value="150"></div>
+              <div class="field"><label>総講義数（任意）</label><input type="number" id="newSubLecs" class="input" min="0" value="10"></div>
+            </div>
+          </div>
+        `,
+        footerHtml: `<button type="button" id="cancelNewSub" class="btn btn-ghost btn-sm">キャンセル</button><button type="button" id="saveNewSub" class="btn btn-primary btn-sm">追加</button>`,
+        onOpen: () => {
+          document.getElementById('cancelNewSub').addEventListener('click', closeModal);
+          document.getElementById('saveNewSub').addEventListener('click', () => {
+            const name = document.getElementById('newSubName').value.trim();
+            if (!name) return showToast('科目名を入力してください', true);
+            const id = uid('sub');
+            appState.subjects.push({
+              id,
+              name,
+              category: document.getElementById('newSubCat').value,
+              chapters: [{
+                id: uid('ch'),
+                title: '第1章',
+                donePages: 0,
+                totalPages: Math.max(1, Number(document.getElementById('newSubPages').value) || 100),
+                doneLectures: 0,
+                totalLectures: Math.max(0, Number(document.getElementById('newSubLecs').value) || 0),
+                completed: false
+              }]
+            });
+            ui.expandedSubs.add(id);
+            saveState(); closeModal(); renderApp(); showToast('科目を追加しました');
+          });
+        }
+      });
+    }
+
+    function openAddChapterModal(subId) {
+      const sub = appState.subjects.find(s => s.id === subId);
+      if (!sub) return;
+      openModal({
+        title: `章を追加（${sub.name}）`,
+        bodyHtml: `
+          <div class="stack-sm">
+            <div class="field"><label>章タイトル</label><input type="text" id="newChTitle" class="input" value="第${sub.chapters.length + 1}章 "></div>
+            <div class="grid-2">
+              <div class="field"><label>総ページ数</label><input type="number" id="newChPages" class="input" min="1" value="50"></div>
+              <div class="field"><label>総講義数</label><input type="number" id="newChLecs" class="input" min="0" value="5"></div>
+            </div>
+          </div>
+        `,
+        footerHtml: `<button type="button" id="cancelNewCh" class="btn btn-ghost btn-sm">キャンセル</button><button type="button" id="saveNewCh" class="btn btn-primary btn-sm">追加</button>`,
+        onOpen: () => {
+          document.getElementById('cancelNewCh').addEventListener('click', closeModal);
+          document.getElementById('saveNewCh').addEventListener('click', () => {
+            const title = document.getElementById('newChTitle').value.trim();
+            if (!title) return showToast('章タイトルを入力してください', true);
+            sub.chapters.push({
+              id: uid('ch'),
+              title,
+              donePages: 0,
+              totalPages: Math.max(1, Number(document.getElementById('newChPages').value) || 30),
+              doneLectures: 0,
+              totalLectures: Math.max(0, Number(document.getElementById('newChLecs').value) || 0),
+              completed: false
+            });
+            saveState(); closeModal(); renderApp(); showToast('章を追加しました');
+          });
+        }
+      });
+    }
+
+    /* -------------------------------------------------------------------------
+       8-4. 日程・比較タブ（全21区分：日程一覧 / 試験概要 / 科目比較マトリクス）
+       ------------------------------------------------------------------------- */
+    function getFilteredExams() {
+      return EXAM_MASTER.filter(m => {
+        if (ui.schedCat === 'all') return true;
+        if (ui.schedCat === 'target') return Boolean(appState.exams[m.id]?.isTarget);
+        return m.category === ui.schedCat;
+      });
+    }
+
+    function renderScheduleTab() {
+      const dups = getDuplicateDateAlerts();
+      const dupDates = new Set(dups.map(d => d.date));
+      const exams = getFilteredExams();
+      const cats = [
+        { id: 'all', label: 'すべて(21)' },
+        { id: 'target', label: '★ 志望のみ' },
+        { id: 'national', label: '国家・司法・立法(12)' },
+        { id: 'local', label: '地方・自治体(6)' },
+        { id: 'other', label: '公安・準公務員他(3)' }
+      ];
+
+      let contentHtml = '';
+      if (ui.schedSubTab === 'list') {
+        contentHtml = exams.length === 0
+          ? `<div class="card" style="text-align:center; color:var(--slate-500); font-size:13px;">該当する区分がありません。</div>`
+          : `<div class="stack-sm">${exams.map(m => {
+              const u = appState.exams[m.id];
+              const d = getDaysUntil(u.firstDate);
+              const isDup = u.isTarget && dupDates.has(u.firstDate);
+              return `
+                <article class="card" style="padding:14px; border-color:${isDup ? '#fda4af' : (u.isTarget ? '#93c5fd' : 'var(--slate-200)')};">
+                  <div class="flex-between" style="align-items:flex-start;">
+                    <div style="min-width:0;">
+                      <div class="flex-wrap" style="margin-bottom:4px;">
+                        <button type="button" data-toggle-exam-target="${m.id}" class="badge ${u.isTarget ? 'badge-navy' : 'badge-slate'}" style="cursor:pointer;">
+                          ${u.isTarget ? '★ 志望中' : '☆ 対象外'}
+                        </button>
+                        ${isDup ? `<span class="badge badge-rose">日程重複</span>` : ''}
+                      </div>
+                      <div style="font-size:14px; font-weight:800; color:var(--navy-900);">${esc(m.name)}</div>
+                      <div style="font-size:11px; color:var(--slate-500); margin-top:3px;">
+                        1次目安：<strong style="color:var(--slate-900);">${formatDateShort(u.firstDate)}</strong>
+                        ${d !== null && d >= 0 ? `（あと${d}日）` : ''}
+                      </div>
+                      <div style="font-size:11px; color:var(--slate-500);">申込目安：${esc(m.appPeriod)}</div>
+                      ${u.memo ? `<div style="font-size:11px; color:var(--blue-600); margin-top:3px;">メモ：${esc(u.memo)}</div>` : ''}
+                    </div>
+                    <button type="button" data-edit-exam="${m.id}" class="btn btn-ghost btn-sm">編集</button>
+                  </div>
+                </article>
+              `;
+            }).join('')}</div>`;
+      } else if (ui.schedSubTab === 'overview') {
+        contentHtml = `<div class="stack-sm">${exams.map(m => {
+          const u = appState.exams[m.id];
+          return `
+            <article class="card" style="padding:14px;">
+              <div class="flex-between" style="margin-bottom:6px;">
+                <span class="badge ${u.isTarget ? 'badge-navy' : 'badge-slate'}">${u.isTarget ? '★ 志望' : m.shortName}</span>
+                <span style="font-size:11px; font-weight:700; color:var(--slate-500);">1次：${formatDateShort(u.firstDate)}</span>
+              </div>
+              <h3 style="margin:0 0 6px; font-size:14px; font-weight:800; color:var(--navy-900);">${esc(m.name)}</h3>
+              <div style="background:var(--blue-50); border-radius:10px; padding:8px 10px; font-size:11px; font-weight:700; color:var(--navy-900); margin-bottom:8px;">
+                必要科目数：${esc(m.reqCount)}
+              </div>
+              <p style="font-size:12px; color:var(--slate-700); margin:0; line-height:1.6;">${esc(m.overview)}</p>
+              ${m.subExams ? `
+                <div style="margin-top:10px;">
+                  <button type="button" id="toggleOtherSubBtn" class="btn btn-outline btn-sm btn-block">
+                    ${ui.expandedOtherSub ? '▲ 個別職種（7職種）を閉じる' : '▼ 個別職種（法務省・皇宮・刑務・海保・航空・食品・自衛隊）を見る'}
+                  </button>
+                  ${ui.expandedOtherSub ? `
+                    <div class="stack-sm" style="margin-top:8px;">
+                      ${m.subExams.map(se => `
+                        <div style="background:var(--slate-50); border:1px solid var(--slate-200); border-radius:10px; padding:9px;">
+                          <div class="flex-between" style="font-size:12px; font-weight:800; color:var(--navy-900);">
+                            <span>${esc(se.name)}</span>
+                            <span class="badge badge-amber">${esc(se.date)}</span>
+                          </div>
+                          <div style="font-size:11px; color:var(--slate-600); margin-top:3px;">${esc(se.detail)}</div>
+                        </div>
+                      `).join('')}
+                    </div>
+                  ` : ''}
+                </div>
+              ` : ''}
+            </article>
+          `;
+        }).join('')}</div>`;
+      } else {
+        // 科目比較マトリクス
+        const badgeCell = (v) => {
+          if (v === 'req') return '<span class="m-req">◎必須</span>';
+          if (v === 'opt') return '<span class="m-opt">○選択</span>';
+          if (v === 'desc') return '<span class="m-desc">△記述</span>';
+          return '<span class="m-none">－</span>';
+        };
+        contentHtml = exams.length === 0
+          ? `<div class="card" style="text-align:center; color:var(--slate-500); font-size:13px;">比較する区分を選択してください。</div>`
+          : `
+            <div class="card" style="padding:12px;">
+              <div class="flex-between" style="font-size:11px; color:var(--slate-500); margin-bottom:8px;">
+                <span>◎必須 / ○選択 / △記述・一部 / －不要</span>
+                <span>← 横スクロール →</span>
+              </div>
+              <div class="matrix-scroll">
+                <table class="matrix-table">
+                  <thead>
+                    <tr>
+                      <th class="sticky-col">科目名</th>
+                      ${exams.map(m => `
+                        <th>
+                          <div>${esc(m.shortName)}</div>
+                          <div style="font-size:9px; font-weight:500; color:#bfdbfe; margin-top:3px; line-height:1.25;">${esc(m.reqCount)}</div>
+                        </th>
+                      `).join('')}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${MATRIX_SUBJECTS.map(s => `
+                      <tr>
+                        <td class="sticky-col">
+                          <span style="font-size:9px; color:var(--slate-400); display:block;">${s.cat}</span>
+                          ${esc(s.name)}
+                        </td>
+                        ${exams.map(m => `<td>${badgeCell(m.subjects[s.key])}</td>`).join('')}
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `;
+      }
+
+      return `
+        <div class="stack">
+          ${dups.length > 0 ? `
+            <div class="alert-box alert-rose">
+              <div style="font-size:18px;">⚠️</div>
+              <div>
+                <strong>日程重複アラート</strong>
+                ${dups.map(d => `<div>・${formatDateShort(d.date)}：${d.names.join(' × ')}</div>`).join('')}
+              </div>
+            </div>
+          ` : `
+            <div class="alert-box alert-emerald">
+              <span>✅</span>
+              <span>現在の志望区分に1次試験日の重複はありません。</span>
+            </div>
+          `}
+
+          <!-- 上部セグメント切替 -->
+          <div class="segmented segmented-3">
+            <button type="button" data-ssub="list" class="seg-btn sched-sub-btn ${ui.schedSubTab === 'list' ? 'active' : ''}">日程一覧</button>
+            <button type="button" data-ssub="overview" class="seg-btn sched-sub-btn ${ui.schedSubTab === 'overview' ? 'active' : ''}">試験概要</button>
+            <button type="button" data-ssub="matrix" class="seg-btn sched-sub-btn ${ui.schedSubTab === 'matrix' ? 'active' : ''}">科目比較</button>
+          </div>
+
+          <!-- カテゴリフィルタピル -->
+          <div class="pill-scroll">
+            ${cats.map(c => `
+              <button type="button" data-ecat="${c.id}" class="pill-btn sched-cat-btn ${ui.schedCat === c.id ? 'active' : ''}">${c.label}</button>
+            `).join('')}
+          </div>
+
+          ${contentHtml}
+
+          ${renderFooter()}
+        </div>
+      `;
+    }
+
+    function bindScheduleEvents() {
+      document.querySelectorAll('.sched-sub-btn').forEach(b => {
+        b.addEventListener('click', () => { ui.schedSubTab = b.dataset.ssub; renderApp(); });
+      });
+      document.querySelectorAll('.sched-cat-btn').forEach(b => {
+        b.addEventListener('click', () => { ui.schedCat = b.dataset.ecat; renderApp(); });
+      });
+      document.querySelectorAll('[data-toggle-exam-target]').forEach(b => {
+        b.addEventListener('click', () => {
+          const id = b.dataset.toggleExamTarget;
+          appState.exams[id].isTarget = !appState.exams[id].isTarget;
+          saveState(); renderApp();
+        });
+      });
+      document.querySelectorAll('[data-edit-exam]').forEach(b => {
+        b.addEventListener('click', () => openEditExamModal(b.dataset.editExam));
+      });
+      const otherBtn = document.getElementById('toggleOtherSubBtn');
+      if (otherBtn) {
+        otherBtn.addEventListener('click', () => { ui.expandedOtherSub = !ui.expandedOtherSub; renderApp(); });
+      }
+    }
+
+    function openEditExamModal(examId) {
+      const m = EXAM_MASTER.find(x => x.id === examId);
+      const u = appState.exams[examId];
+      if (!m || !u) return;
+      openModal({
+        title: `${m.shortName} の日程編集`,
+        bodyHtml: `
+          <div class="stack-sm">
+            <label style="display:flex; align-items:center; justify-content:space-between; background:var(--slate-50); padding:10px 12px; border-radius:10px;">
+              <span style="font-size:12px; font-weight:700;">志望区分に含める</span>
+              <input type="checkbox" id="editExTarget" ${u.isTarget ? 'checked' : ''} style="width:20px; height:20px;">
+            </label>
+            <div class="field"><label>1次試験日</label><input type="date" id="editExDate" class="input" value="${esc(u.firstDate)}"></div>
+            <div class="field"><label>メモ（受験方式・自治体名など）</label><input type="text" id="editExMemo" class="input" value="${esc(u.memo)}" placeholder="例：神奈川県庁、早期SPI枠など"></div>
+          </div>
+        `,
+        footerHtml: `<button type="button" id="cancelExEdit" class="btn btn-ghost btn-sm">キャンセル</button><button type="button" id="saveExEdit" class="btn btn-primary btn-sm">保存</button>`,
+        onOpen: () => {
+          document.getElementById('cancelExEdit').addEventListener('click', closeModal);
+          document.getElementById('saveExEdit').addEventListener('click', () => {
+            u.isTarget = document.getElementById('editExTarget').checked;
+            u.firstDate = document.getElementById('editExDate').value;
+            u.memo = document.getElementById('editExMemo').value.trim();
+            saveState(); closeModal(); renderApp(); showToast('試験日程を保存しました');
+          });
+        }
+      });
+    }
+
+    /* -------------------------------------------------------------------------
+       8-5. 設定タブ
+       ------------------------------------------------------------------------- */
+    function renderSettingsTab() {
+      const lastBackup = appState.lastBackupAt ? new Date(appState.lastBackupAt).toLocaleString('ja-JP') : '未実施';
+      return `
+        <div class="stack">
+          <!-- 第一志望＆1日目標時間 -->
+          <section class="card stack-sm">
+            <h2 class="card-title">基本目標設定</h2>
+            <div class="field">
+              <label for="setPrimaryExam">第一志望区分（カウントダウン・Xシェア基準）</label>
+              <select id="setPrimaryExam" class="select">
+                ${EXAM_MASTER.map(m => `<option value="${m.id}" ${appState.primaryExamId === m.id ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field">
+              <label for="setDailyGoal">1日の目標勉強時間（分）</label>
+              <input type="number" id="setDailyGoal" class="input" min="15" max="720" step="15" value="${appState.dailyGoalMinutes}">
+            </div>
+            <button type="button" id="saveGoalSettingsBtn" class="btn btn-navy btn-block">設定を保存</button>
+          </section>
+
+          <!-- 志望区分一括チェック（全21区分） -->
+          <section class="card">
+            <h2 class="card-title" style="margin-bottom:8px;">志望区分の一括選択（全21区分）</h2>
+            <div class="stack-sm">
+              ${EXAM_MASTER.map(m => {
+                const u = appState.exams[m.id];
+                return `
+                  <label class="flex-between" style="background:${u.isTarget ? 'var(--blue-50)' : 'var(--slate-50)'}; padding:9px 12px; border-radius:10px; border:1px solid ${u.isTarget ? '#bfdbfe' : 'var(--slate-200)'}; cursor:pointer;">
+                    <div style="min-width:0;">
+                      <div style="font-size:12px; font-weight:800; color:var(--navy-900);">${esc(m.name)}</div>
+                      <div style="font-size:10px; color:var(--slate-500);">1次目安：${formatDateShort(u.firstDate)}</div>
+                    </div>
+                    <input type="checkbox" class="bulk-target-chk" data-ex="${m.id}" ${u.isTarget ? 'checked' : ''} style="width:19px; height:19px; flex-shrink:0;">
+                  </label>
+                `;
+              }).join('')}
+            </div>
+          </section>
+
+          <!-- バックアップ保存＆復元（旧版互換） -->
+          <section class="card stack-sm">
+            <h2 class="card-title">データバックアップ＆復元（JSON）</h2>
+            <p class="card-sub" style="margin:0;">最終バックアップ：<strong>${esc(lastBackup)}</strong><br>※旧バージョンのバックアップJSONも自動で互換マージして復元できます。</p>
+            <div class="grid-2">
+              <button type="button" id="exportJsonBtn" class="btn btn-primary btn-sm">💾 バックアップ保存</button>
+              <button type="button" id="importJsonBtn" class="btn btn-outline btn-sm">📂 JSONから復元</button>
+            </div>
+          </section>
+
+          <!-- ホーム画面追加ガイド -->
+          <section class="card stack-sm">
+            <h2 class="card-title">ホーム画面に追加してアプリ化する方法</h2>
+            <div style="font-size:11px; color:var(--slate-600); background:var(--slate-50); padding:10px; border-radius:10px; line-height:1.6;">
+              <strong>iPhone（Safari）</strong>：画面下の共有ボタン（□に↑）→「ホーム画面に追加」<br>
+              <strong>Android（Chrome）</strong>：右上のメニュー（︙）→「ホーム画面に追加 / アプリをインストール」
+            </div>
+          </section>
+
+          <!-- プライバシー・免責事項 -->
+          <section class="card stack-sm">
+            <h2 class="card-title">アプリについて</h2>
+            <button type="button" class="open-privacy-btn btn btn-ghost btn-sm btn-block">プライバシー・免責事項を見る</button>
+          </section>
+
+          ${renderFooter()}
+        </div>
+      `;
+    }
+
+    function bindSettingsEvents() {
+      document.getElementById('saveGoalSettingsBtn').addEventListener('click', () => {
+        appState.primaryExamId = document.getElementById('setPrimaryExam').value;
+        appState.dailyGoalMinutes = Math.max(15, Math.min(720, Number(document.getElementById('setDailyGoal').value) || 120));
+        saveState();
+        showToast('基本設定を保存しました');
+        renderApp();
+      });
+
+      document.querySelectorAll('.bulk-target-chk').forEach(chk => {
+        chk.addEventListener('change', () => {
+          appState.exams[chk.dataset.ex].isTarget = chk.checked;
+          saveState();
+          renderApp();
+        });
+      });
+
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        appState.lastBackupAt = new Date().toISOString();
+        saveState();
+        const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `komuin_navi_2027_backup_${getTodayStr().replace(/-/g, '')}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('バックアップJSONを保存しました');
+        renderApp();
+      });
+
+      document.getElementById('importJsonBtn').addEventListener('click', () => {
+        document.getElementById('importJsonInput').click();
+      });
+    }
+
+    // JSON復元処理（旧版自動互換マージ）
+    document.getElementById('importJsonInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (!parsed || typeof parsed !== 'object') throw new Error('invalid');
+          openModal({
+            title: 'バックアップを復元しますか？',
+            bodyHtml: `<p style="font-size:13px; color:var(--slate-700);">「${esc(file.name)}」を読み込み、現在のデータへ互換マージして復元します。よろしいですか？</p>`,
+            footerHtml: `<button type="button" id="cancelImp" class="btn btn-ghost btn-sm">キャンセル</button><button type="button" id="okImp" class="btn btn-primary btn-sm">復元する</button>`,
+            onOpen: () => {
+              document.getElementById('cancelImp').addEventListener('click', closeModal);
+              document.getElementById('okImp').addEventListener('click', () => {
+                appState = migrateAndMergeState(parsed);
+                saveState();
+                closeModal();
+                renderApp();
+                showToast('データを正常に復元しました');
+              });
+            }
+          });
+        } catch (err) {
+          showToast('JSONファイルの形式が正しくありません', true);
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    /* =========================================================================
+       9. ナビゲーション初期化＆初回描画
+       ========================================================================= */
+    document.querySelectorAll('#bottomNav .nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (ui.tab === btn.dataset.tab) return;
+        ui.tab = btn.dataset.tab;
+        renderApp();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    renderApp();
+  </script>
+</body>
+</html>
